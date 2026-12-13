@@ -1,0 +1,2649 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>三年级科学·人类互动实验室 | KSSR Semakan Sains Tahun 3</title>
+<style>
+  :root {
+    --font-main: 'KaiTi', 'STKaiti', 'DFKai-SB', 'BiauKai', 'Kaiti SC', serif;
+    --bg-cream: #FFFDF7;
+    --bg-soft: #F4F9F6;
+    --card-bg: #FFFFFF;
+    --text-main: #23303B;
+    --text-muted: #5C6B78;
+    --border-soft: #DCE7E1;
+
+    --ch1-accent: #18988B;
+    --ch1-light: #E4F7F4;
+    --ch2-accent: #E07A22;
+    --ch2-light: #FFF1E2;
+    --ch3-accent: #7A5AF8;
+    --ch3-light: #F1ECFF;
+    --rep-accent: #2563EB;
+    --rep-light: #EAF2FF;
+
+    --ok: #16A34A;
+    --ok-bg: #DCFCE7;
+    --warn: #D97706;
+    --warn-bg: #FEF3C7;
+    --bad: #DC2626;
+    --bad-bg: #FEE2E2;
+
+    --accent: var(--ch1-accent);
+    --accent-light: var(--ch1-light);
+    --shadow-card: 0 8px 24px rgba(35, 48, 59, 0.08);
+    --shadow-btn: 0 4px 0 rgba(0, 0, 0, 0.12);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-cream);
+    color: var(--text-main);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  button, input, select {
+    font-family: var(--font-main);
+  }
+
+  /* Theme overrides by chapter */
+  body[data-chapter="ch1"] { --accent: var(--ch1-accent); --accent-light: var(--ch1-light); background: #F5FCFA; }
+  body[data-chapter="ch2"] { --accent: var(--ch2-accent); --accent-light: var(--ch2-light); background: #FFFBF4; }
+  body[data-chapter="ch3"] { --accent: var(--ch3-accent); --accent-light: var(--ch3-light); background: #F9F7FF; }
+  body[data-chapter="report"] { --accent: var(--rep-accent); --accent-light: var(--rep-light); background: #F5F9FF; }
+
+  /* Sticky Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--border-soft);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.04);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--accent-light);
+    border: 2px solid var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+  }
+  .brand-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .nav-chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .chap-btn {
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--border-soft);
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .chap-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .chap-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+  .chap-star {
+    font-size: 13px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .chap-btn:not(.active) .chap-star {
+    background: var(--bg-soft);
+    color: var(--text-muted);
+  }
+
+  .util-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .util-btn {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 2px solid var(--border-soft);
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .util-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+  .util-btn.danger:hover { border-color: var(--bad); background: var(--bad-bg); }
+
+  /* Main Container */
+  .container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Stage Switcher + KPS Bar */
+  .chapter-banner {
+    background: var(--card-bg);
+    border: 2px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chapter-heading h2 {
+    margin: 0;
+    font-size: 24px;
+    color: var(--accent);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .tri-inline {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+  }
+  .sp-note {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .stage-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stage-btn {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 14px;
+    border: 2px solid var(--border-soft);
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stage-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+
+  .kps-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px dashed var(--accent);
+    border-radius: 14px;
+    font-size: 14px;
+  }
+  .kps-chip {
+    background: var(--accent-light);
+    color: var(--text-main);
+    border: 1px solid var(--accent);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* Workspace Cards & Grids */
+  .card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 16px;
+  }
+  .card-title {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    color: var(--text-main);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .subtab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .subtab-btn {
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--border-soft);
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .subtab-btn.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Draggable & Tap-Placeable Chips */
+  .drag-item {
+    touch-action: none;
+    user-select: none;
+    min-height: 46px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    border: 2px solid var(--accent);
+    background: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    cursor: grab;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  }
+  .drag-item:active { cursor: grabbing; }
+  .drag-item.selected {
+    background: var(--accent-light);
+    box-shadow: 0 0 0 4px rgba(24, 152, 139, 0.25);
+    transform: scale(1.03);
+  }
+  .drag-item.used {
+    opacity: 0.45;
+    pointer-events: none;
+    border-style: dashed;
+  }
+
+  .drag-ghost {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
+  }
+
+  .drop-zone {
+    min-height: 54px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 2.5px dashed #9DB5AA;
+    background: #FAFCFB;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .drop-zone.highlight {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: scale(1.02);
+  }
+  .drop-zone.filled {
+    border-style: solid;
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  .tri-label {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .tri-zh { font-weight: 700; font-size: 16px; }
+  .tri-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+  /* Primary Buttons */
+  .btn {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: var(--shadow-btn);
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+  .btn-outline {
+    background: #FFFFFF;
+    color: var(--accent);
+    box-shadow: none;
+  }
+  .btn-outline:hover { background: var(--accent-light); }
+  .btn-soft {
+    background: var(--accent-light);
+    color: var(--text-main);
+    border-color: var(--border-soft);
+    box-shadow: none;
+  }
+
+  /* Feedback Box */
+  .feedback-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border-soft);
+    background: var(--bg-soft);
+    font-size: 16px;
+  }
+  .feedback-box.ok { border-color: var(--ok); background: var(--ok-bg); color: #14532D; }
+  .feedback-box.warn { border-color: var(--warn); background: var(--warn-bg); color: #78350F; }
+  .feedback-box.bad { border-color: var(--bad); background: var(--bad-bg); color: #7F1D1D; }
+
+  /* Tables */
+  table.sci-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    background: #FFFFFF;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table.sci-table th, table.sci-table td {
+    border: 1.5px solid var(--border-soft);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  table.sci-table th {
+    background: var(--accent-light);
+    color: var(--text-main);
+  }
+
+  /* Nutrient Pods & Meters */
+  .pods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .nutrient-pod {
+    min-height: 112px;
+    padding: 10px;
+    border-radius: 14px;
+    border: 2.5px dashed #A5B8AF;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nutrient-pod.highlight { border-color: var(--ch2-accent); background: var(--ch2-light); transform: scale(1.02); }
+  .pod-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .meter-row {
+    margin-bottom: 8px;
+  }
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .meter-track {
+    height: 14px;
+    background: #EAEFEF;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #D3DDDD;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  /* Quiz Cards */
+  .quiz-q {
+    padding: 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border-soft);
+    background: #FFFFFF;
+    margin-bottom: 14px;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .opt-btn {
+    min-height: 46px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 2px solid var(--border-soft);
+    background: #FAFCFB;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .opt-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+  .opt-btn.picked { border-color: var(--accent); background: var(--accent-light); }
+  .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: #14532D; }
+  .opt-btn.wrong { border-color: var(--bad); background: var(--bad-bg); color: #7F1D1D; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 30, 40, 0.52);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 820px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    border: 3px solid var(--accent);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: #1F2D38;
+    color: #FFFFFF;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    z-index: 300;
+    transition: transform 0.25s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* SVG & Animations */
+  svg { max-width: 100%; height: auto; display: block; }
+  @keyframes chewAnim {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.65; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.06); }
+  }
+  @keyframes shakeMild {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  @keyframes zapFlash {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+  .anim-chew { animation: chewAnim 0.45s ease-in-out 3; }
+  .anim-pulse { animation: pulseGlow 1.6s infinite; transform-origin: center; }
+  .anim-shake { animation: shakeMild 0.35s ease-in-out infinite; }
+  .anim-zap { animation: zapFlash 0.65s infinite; }
+
+  /* TP Report */
+  .tp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .tp-card {
+    padding: 14px;
+    border-radius: 16px;
+    border: 2px solid var(--border-soft);
+    background: #FFFFFF;
+  }
+  .tp-card.unlocked {
+    border-color: var(--ok);
+    background: #F4FDF6;
+  }
+
+  /* Responsive Tablet & Mobile */
+  @media (max-width: 920px) {
+    .grid-2, .grid-2-eq {
+      grid-template-columns: 1fr;
+    }
+    .topbar {
+      padding: 10px 12px;
+    }
+    .brand-title { font-size: 18px; }
+  }
+
+  @media print {
+    .topbar, .no-print { display: none !important; }
+    body { background: #FFFFFF !important; }
+    .card { box-shadow: none !important; border: 1px solid #CCCCCC !important; }
+  }
+</style>
+</head>
+<body data-chapter="ch1">
+
+<!-- Top Navigation Bar -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge" aria-hidden="true">🔬</div>
+    <div>
+      <h1 class="brand-title">三年级科学：人类互动实验室</h1>
+      <span class="brand-sub">KSSR Semakan · 主题二 生命科学 · 第 3 课 人类 (Humans / Manusia)</span>
+    </div>
+  </div>
+
+  <nav class="nav-chapters" aria-label="单元导航">
+    <button class="chap-btn active" data-chap="ch1" onclick="APP.setChapter('ch1')">
+      🦷 3.1 牙齿 <span class="chap-star" id="badge-ch1">0/3</span>
+    </button>
+    <button class="chap-btn" data-chap="ch2" onclick="APP.setChapter('ch2')">
+      🥗 3.2 营养素 <span class="chap-star" id="badge-ch2">0/3</span>
+    </button>
+    <button class="chap-btn" data-chap="ch3" onclick="APP.setChapter('ch3')">
+      🧬 3.3 消化 <span class="chap-star" id="badge-ch3">0/3</span>
+    </button>
+    <button class="chap-btn" data-chap="report" onclick="APP.setChapter('report')">
+      🏅 TP 报告
+    </button>
+  </nav>
+
+  <div class="util-actions">
+    <button class="util-btn" onclick="APP.openGlossary()">📖 三语词汇本</button>
+    <button class="util-btn" id="mute-btn" onclick="AUDIO.toggleMute()">🔇 音效关</button>
+    <button class="util-btn danger" onclick="window.resetGame()">🔄 重玩</button>
+  </div>
+</header>
+
+<!-- Main Interactive Stage -->
+<main class="container" id="app-stage"></main>
+
+<!-- Trilingual Glossary Modal -->
+<div class="modal-backdrop" id="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <h2 id="glossary-title" style="margin:0; font-size:22px;">📖 三年级科学三语词汇本 (中 · EN · BM)</h2>
+      <button class="util-btn" onclick="APP.closeGlossary()">✖ 关闭</button>
+    </div>
+    <div class="subtab-bar" id="glossary-tabs"></div>
+    <div id="glossary-body"></div>
+  </div>
+</div>
+
+<!-- Soft Toast -->
+<div class="toast" id="toast-box" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+   * 1. WEB AUDIO SYNTHESIZER (Soft Classroom BGM + Tactile SFX, 100% Offline)
+   * ========================================================================= */
+  const AUDIO = {
+    ctx: null,
+    muted: true,
+    bgmTimer: null,
+    noteIdx: 0,
+    // Gentle C-major pentatonic melody (Hz)
+    melody: [523.25, 659.25, 587.33, 783.99, 659.25, 523.25, 587.33, 440.00],
+
+    ensureCtx() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    },
+
+    toggleMute() {
+      this.muted = !this.muted;
+      const btn = document.getElementById('mute-btn');
+      if (!this.muted) {
+        this.ensureCtx();
+        this.startBgm();
+        this.play('chime');
+        if (btn) btn.textContent = '🔊 音效开';
+      } else {
+        this.stopBgm();
+        if (btn) btn.textContent = '🔇 音效关';
+      }
+    },
+
+    startBgm() {
+      this.stopBgm();
+      if (this.muted) return;
+      this.bgmTimer = setInterval(() => {
+        if (this.muted || !this.ctx) return;
+        const freq = this.melody[this.noteIdx % this.melody.length];
+        this.noteIdx++;
+        this.tone(freq, 0.28, 'sine', 0.025);
+      }, 650);
+    },
+
+    stopBgm() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+    },
+
+    tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      if (this.muted) return;
+      this.ensureCtx();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+
+    play(kind) {
+      if (this.muted) return;
+      if (kind === 'pop') this.tone(540, 0.09, 'triangle', 0.09);
+      else if (kind === 'chime') {
+        this.tone(523.25, 0.14, 'sine', 0.09, 0);
+        this.tone(659.25, 0.18, 'sine', 0.09, 0.08);
+        this.tone(783.99, 0.24, 'sine', 0.09, 0.16);
+      } else if (kind === 'crunch') {
+        this.tone(220, 0.08, 'square', 0.05, 0);
+        this.tone(180, 0.08, 'square', 0.05, 0.07);
+      } else if (kind === 'hint') {
+        this.tone(330, 0.14, 'triangle', 0.08, 0);
+        this.tone(293.66, 0.18, 'triangle', 0.08, 0.1);
+      } else if (kind === 'bubble') {
+        this.tone(420, 0.08, 'sine', 0.08, 0);
+        this.tone(620, 0.11, 'sine', 0.08, 0.06);
+      } else if (kind === 'fanfare') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.09, i * 0.09));
+      }
+    }
+  };
+
+  /* =========================================================================
+   * 2. CURRICULUM DATA (KSSR Semakan Year 3 Science, Unit 3 人类)
+   * ========================================================================= */
+  const DATA = {
+    kps: [
+      { zh: '观察', en: 'Observing', bm: 'Memerhati' },
+      { zh: '分类', en: 'Classifying', bm: 'Mengelas' },
+      { zh: '推断', en: 'Inferring', bm: 'Membuat inferens' },
+      { zh: '沟通', en: 'Communicating', bm: 'Berkomunikasi' }
+    ],
+
+    glossary: {
+      ch1: {
+        title: '3.1 牙齿 (Teeth · Gigi)',
+        items: [
+          ['门齿', 'Incisors', 'Gigi kacip', '像凿子或刀，用来切断食物'],
+          ['犬齿', 'Canines', 'Gigi taring', '比较尖锐，用来撕裂食物'],
+          ['臼齿', 'Molars', 'Gigi geraham', '宽阔有凹凸面，像石磨，用来磨碎食物'],
+          ['釉质', 'Enamel', 'Enamel', '牙齿最外层最坚硬的保护层'],
+          ['牙本质', 'Dentine', 'Dentin', '位于釉质下方的主要硬组织'],
+          ['牙龈', 'Gum', 'Gusi', '包裹牙齿颈部并固定牙齿的粉红肉质'],
+          ['神经', 'Nerves', 'Saraf', '感受冷热和疼痛的部分'],
+          ['血管', 'Blood vessels', 'Salur darah', '为牙齿输送营养和氧气'],
+          ['乳牙', 'Milk teeth', 'Gigi susu', '共 20 颗，较小、较不坚硬、寿命短'],
+          ['恒牙', 'Permanent teeth', 'Gigi kekal', '共 32 颗，较大、较坚硬、寿命长'],
+          ['根管治疗', 'Root canal treatment', 'Rawatan akar', '保留严重蛀牙的有效牙科治疗'],
+          ['牙齿矫正治疗', 'Braces / Orthodontics', 'Pendakap gigi', '矫正排列不整齐的牙齿'],
+          ['装上假牙', 'Dentures', 'Gigi palsu', '替代脱落或缺失的牙齿']
+        ]
+      },
+      ch2: {
+        title: '3.2 营养素 (Classes of Food · Kelas Makanan)',
+        items: [
+          ['碳水化合物', 'Carbohydrates', 'Karbohidrat', '提供精力（米饭、面包、马铃薯、饼干）'],
+          ['蛋白质', 'Protein', 'Protein', '帮助成长和修补身体组织（鱼、鸡肉、蛋、牛奶）'],
+          ['脂肪', 'Fats', 'Lemak', '使身体保暖（食油、花生、牛油）'],
+          ['维生素', 'Vitamins', 'Vitamin', '保持健康，增强抵抗力（蔬菜、水果）'],
+          ['矿物质', 'Minerals', 'Mineral', '保持健康（食盐、奶类、蔬菜）'],
+          ['膳食纤维', 'Dietary fibre', 'Pelawas', '预防便秘，帮助排便（全谷类、蔬菜、水果）'],
+          ['水', 'Water', 'Air', '调节体温，促进体内运输'],
+          ['均衡饮食', 'Balanced diet', 'Makanan seimbang', '依据食物金字塔摄取适量各类食物'],
+          ['糖尿病', 'Diabetes', 'Kencing manis', '长期摄取过多高糖分食物引起的疾病'],
+          ['肥胖 / 痴肥', 'Obesity', 'Obesiti', '长期摄取过多高脂肪、高热量食物引起'],
+          ['高血压', 'High blood pressure', 'Tekanan darah tinggi', '常吃高盐分食物会提高患病几率']
+        ]
+      },
+      ch3: {
+        title: '3.3 消化 (Digestion · Pencernaan)',
+        items: [
+          ['口腔', 'Mouth', 'Mulut', '牙齿磨碎食物，舌头将食物与唾液混合'],
+          ['唾液', 'Saliva', 'Air liur', '湿润并软化食物，帮助吞咽'],
+          ['食道', 'Oesophagus', 'Esofagus', '把食物从口腔输送到胃里的管道'],
+          ['胃', 'Stomach', 'Perut', '胃里的液体把食物变成黏稠的糊状'],
+          ['小肠', 'Small intestine', 'Usus kecil', '再次分解糊状食物，并吸收其中的营养素'],
+          ['大肠', 'Large intestine', 'Usus besar', '吸收多余水分，剩下残渣形成粪便'],
+          ['肛门', 'Anus', 'Dubur', '把粪便排出体外的出口'],
+          ['粪便', 'Faeces', 'Tinja', '不被身体需要的食物残渣'],
+          ['消化不良', 'Indigestion', 'Ketidakhadaman', '吃饭跑跳、说话或嚼不碎造成的不适']
+        ]
+      },
+      kps: {
+        title: '科学程序技能 (KPS · Kemahiran Proses Sains)',
+        items: [
+          ['观察', 'Observing', 'Memerhati', '用感官查看牙齿、食物和器官变化'],
+          ['分类', 'Classifying', 'Mengelas', '把食物分成 7 大营养素类别'],
+          ['推断', 'Inferring', 'Membuat inferens', '解释蛀牙原因、饮食失衡与消化不良后果'],
+          ['沟通', 'Communicating', 'Berkomunikasi', '用表格、模型与图表呈现观察结果']
+        ]
+      }
+    },
+
+    // Ch1: Teeth types
+    toothTypes: [
+      { id: 'incisor', zh: '门齿', en: 'Incisors', bm: 'Gigi kacip', tool: '刀子 / 凿子', action: '切断食物', foodId: 'sandwich', foodName: '三明治', foodEmoji: '🥪' },
+      { id: 'canine', zh: '犬齿', en: 'Canines', bm: 'Gigi taring', tool: '尖刺 / 叉子', action: '撕裂食物', foodId: 'drumstick', foodName: '鸡腿', foodEmoji: '🍗' },
+      { id: 'molar', zh: '臼齿', en: 'Molars', bm: 'Gigi geraham', tool: '石磨', action: '磨碎食物', foodId: 'corn', foodName: '玉米', foodEmoji: '🌽' }
+    ],
+
+    // Ch1: Tooth anatomy P-T (matching workbook Page 1 B)
+    anatomyParts: [
+      { slot: 'P', id: 'enamel', zh: '釉质', en: 'Enamel', bm: 'Enamel', role: '牙齿最外层最坚硬的白色保护壳，抵挡细菌和磨损。' },
+      { slot: 'Q', id: 'dentine', zh: '牙本质', en: 'Dentine', bm: 'Dentin', role: '位于釉质下方，构成牙齿主体的硬组织。' },
+      { slot: 'R', id: 'gum', zh: '牙龈', en: 'Gum', bm: 'Gusi', role: '粉红色软组织，牢牢包裹并保护牙根。' },
+      { slot: 'S', id: 'nerve', zh: '神经', en: 'Nerves', bm: 'Saraf', role: '能感受冷、热和疼痛！蛀牙深到这里就会牙痛。' },
+      { slot: 'T', id: 'vessel', zh: '血管', en: 'Blood vessels', bm: 'Salur darah', role: '为活着的牙齿提供营养和氧气。' }
+    ],
+
+    // Ch1: Milk vs Permanent specs
+    dentalSets: {
+      milk: {
+        name: '乳牙', en: 'Milk teeth', bm: 'Gigi susu',
+        incisors: 8, canines: 4, molars: 8, total: 20,
+        size: '较小', hardness: '较不坚硬', lifespan: '寿命较短（约 6–12 岁脱落替换）'
+      },
+      perm: {
+        name: '恒牙', en: 'Permanent teeth', bm: 'Gigi kekal',
+        incisors: 8, canines: 4, molars: 20, total: 32,
+        size: '较大', hardness: '较坚硬', lifespan: '寿命长（陪伴一生，不可再生）'
+      }
+    },
+
+    // Ch2: 7 Nutrients
+    nutrients: [
+      { id: 'carb', zh: '碳水化合物', en: 'Carbohydrates', bm: 'Karbohidrat', fn: '提供精力', meter: 'energy', color: '#F59E0B', icon: '⚡' },
+      { id: 'protein', zh: '蛋白质', en: 'Protein', bm: 'Protein', fn: '帮助成长', meter: 'growth', color: '#EF4444', icon: '💪' },
+      { id: 'fat', zh: '脂肪', en: 'Fats', bm: 'Lemak', fn: '使身体保暖', meter: 'warmth', color: '#EAB308', icon: '🧥' },
+      { id: 'vitamin', zh: '维生素', en: 'Vitamins', bm: 'Vitamin', fn: '保持健康', meter: 'health', color: '#10B981', icon: '🛡️' },
+      { id: 'mineral', zh: '矿物质', en: 'Minerals', bm: 'Mineral', fn: '保持健康', meter: 'health', color: '#06B6D4', icon: '🦴' },
+      { id: 'fibre', zh: '膳食纤维', en: 'Dietary fibre', bm: 'Pelawas', fn: '预防便秘', meter: 'bowel', color: '#22C55E', icon: '🌿' },
+      { id: 'water', zh: '水', en: 'Water', bm: 'Air', fn: '调节体温', meter: 'temp', color: '#3B82F6', icon: '💧' }
+    ],
+
+    nutrientFoods: [
+      { id: 'rice', name: '白饭', emoji: '🍚', target: 'carb' },
+      { id: 'bread', name: '面包', emoji: '🍞', target: 'carb' },
+      { id: 'potato', name: '马铃薯', emoji: '🥔', target: 'carb' },
+      { id: 'fish', name: '鱼肉', emoji: '🐟', target: 'protein' },
+      { id: 'egg', name: '鸡蛋', emoji: '🥚', target: 'protein' },
+      { id: 'milk', name: '牛奶', emoji: '🥛', target: 'protein' },
+      { id: 'oil', name: '食油', emoji: '🫗', target: 'fat' },
+      { id: 'peanut', name: '花生', emoji: '🥜', target: 'fat' },
+      { id: 'apple', name: '苹果', emoji: '🍎', target: 'vitamin' },
+      { id: 'carrot', name: '胡萝卜', emoji: '🥕', target: 'vitamin' },
+      { id: 'salt', name: '食盐', emoji: '🧂', target: 'mineral' },
+      { id: 'greens', name: '菠菜', emoji: '🥬', target: 'fibre' },
+      { id: 'oats', name: '燕麦片', emoji: '🥣', target: 'fibre' },
+      { id: 'plainwater', name: '白开水', emoji: '💧', target: 'water' }
+    ],
+
+    // Ch2: March 25 Dinner Redesign (Workbook Page 4 C)
+    initialDinner: [
+      { uid: 'd1', name: '白饭 (2碗)', emoji: '🍚🍚', tier: 1, carb: 2, protein: 0, veg: 0, junk: 0, note: '分量偏多，建议改为 1 碗' },
+      { uid: 'd2', name: '煎鱼 (1条)', emoji: '🐟', tier: 3, carb: 0, protein: 1, veg: 0, junk: 0.3, note: '油煎油脂稍多，可换清蒸鱼' },
+      { uid: 'd3', name: '鸡腿 (1个)', emoji: '🍗', tier: 3, carb: 0, protein: 1, veg: 0, junk: 0.2, note: '已有鱼肉，蛋白质适量即可' },
+      { uid: 'd4', name: '汽水 (1杯)', emoji: '🥤', tier: 4, carb: 0, protein: 0, veg: 0, junk: 1, note: '高糖饮料，应换成白开水！' },
+      { uid: 'd5', name: '凤梨 (1片)', emoji: '🍍', tier: 2, carb: 0, protein: 0, veg: 1, junk: 0, note: '水果不错，但还缺少绿叶蔬菜' },
+      { uid: 'd6', name: '炸薯条 (1碟)', emoji: '🍟', tier: 4, carb: 0, protein: 0, veg: 0, junk: 1, note: '高脂肪、高盐油炸食品，建议移除！' }
+    ],
+
+    healthyPantry: [
+      { id: 'p_rice1', name: '白饭 (1碗)', emoji: '🍚', tier: 1, carb: 1, protein: 0, veg: 0, junk: 0 },
+      { id: 'p_steamfish', name: '清蒸鱼 (1条)', emoji: '🐠', tier: 3, carb: 0, protein: 1, veg: 0, junk: 0 },
+      { id: 'p_veg', name: '炒青菜 (1碟)', emoji: '🥬', tier: 2, carb: 0, protein: 0, veg: 1.5, junk: 0 },
+      { id: 'p_broccoli', name: '花椰菜 (1碗)', emoji: '🥦', tier: 2, carb: 0, protein: 0, veg: 1.5, junk: 0 },
+      { id: 'p_water', name: '白开水 (1杯)', emoji: '💧', tier: 0, carb: 0, protein: 0, veg: 0, junk: 0, water: 1 },
+      { id: 'p_fruit', name: '鲜水果 (1份)', emoji: '🍎', tier: 2, carb: 0, protein: 0, veg: 1, junk: 0 }
+    ],
+
+    // Ch3: 6 Digestive Organs (strictly Year 3)
+    organs: [
+      { id: 'mouth', zh: '口腔', en: 'Mouth', bm: 'Mulut', x: 145, y: 52, desc: '牙齿和舌头把食物磨碎，使食物与唾液混合。' },
+      { id: 'oesophagus', zh: '食道', en: 'Oesophagus', bm: 'Esofagus', x: 145, y: 122, desc: '把食物从口腔顺利输送到胃里。' },
+      { id: 'stomach', zh: '胃', en: 'Stomach', bm: 'Perut', x: 162, y: 196, desc: '胃里的液体会把食物变成黏稠的糊状。' },
+      { id: 'small_int', zh: '小肠', en: 'Small intestine', bm: 'Usus kecil', x: 145, y: 274, desc: '糊状食物再次被分解，营养素在这里被身体吸收。' },
+      { id: 'large_int', zh: '大肠', en: 'Large intestine', bm: 'Usus besar', x: 92, y: 242, desc: '吸收食物残渣中的水分，剩下的残渣形成粪便。' },
+      { id: 'anus', zh: '肛门', en: 'Anus', bm: 'Dubur', x: 145, y: 344, desc: '把粪便排出体外。' }
+    ],
+
+    digestionStages: [
+      { organ: '口腔 (Mouth · Mulut)', btn: '🦷 咬碎并混合唾液', msg: '牙齿和舌头把食物磨碎，唾液让食物变得湿润柔软！', needClicks: 3 },
+      { organ: '食道 (Oesophagus · Esofagus)', btn: '⬇️ 推送食物到胃里', msg: '食物沿着长长的食道管道，被平稳地输送到胃里。', needClicks: 1 },
+      { organ: '胃 (Stomach · Perut)', btn: '🌀 搅拌成黏稠糊状', msg: '胃蠕动并分泌胃里的液体，把食物变成黏稠的糊状！', needClicks: 2 },
+      { organ: '小肠 (Small intestine · Usus kecil)', btn: '✨ 分解并吸收营养素', msg: '糊状食物在小肠再次被分解，营养素被小肠吸收进入身体！', needClicks: 2 },
+      { organ: '大肠 (Large intestine · Usus besar)', btn: '💧 吸收水分形成粪便', msg: '大肠吸收残渣里的水分，剩下的残渣慢慢形成粪便。', needClicks: 2 },
+      { organ: '肛门 (Anus · Dubur)', btn: '🚪 排出体外', msg: '完成！不被身体需要的残渣（粪便）通过肛门排出体外。', needClicks: 1 }
+    ],
+
+    // Ch3: Dining habits (Workbook Page 5 B)
+    habits: [
+      { id: 'talk', label: '振彬和伟良吃晚餐时总是高谈阔论', bad: true, effect: '说话时容易吸入空气或食物误入气管，引起呛咳和消化不良！' },
+      { id: 'run', label: '志峰吃了一口饭后，就到处奔跑', bad: true, effect: '刚吃饭就奔跑，胃部剧烈晃动且影响胃里的消化工作，导致胃不适！' },
+      { id: 'jump', label: '弟弟一边吃饭，一边跳跃', bad: true, effect: '一边跳跃一边吞咽非常危险，容易噎到并引起消化不良！' },
+      { id: 'good', label: '可欣先将食物切成小块，再用牙齿磨碎后才吞入食道', bad: false, effect: '太棒了！细嚼慢咽让食物充分与唾液混合，减轻胃的负担，消化顺畅！' }
+    ]
+  };
+
+  /* =========================================================================
+   * 3. CENTRAL STATE & RESET
+   * ========================================================================= */
+  function createInitialState() {
+    return {
+      studentName: '科学小侦探',
+      activeChapter: 'ch1', // 'ch1' | 'ch2' | 'ch3' | 'report'
+      activeStage: { ch1: 1, ch2: 1, ch3: 1 }, // 1:探索, 2:实验, 3:闯关
+      ch1SubTab: 'types', // 'types' | 'anatomy' | 'sets'
+      ch2ExpTab: 'dinner', // 'dinner' | 'disease'
+      ch3SubTab: 'assemble', // 'assemble' | 'simulate'
+
+      // Ch1 interactive states
+      ch1: {
+        chewed: { incisor: false, canine: false, molar: false },
+        chewFeedback: '请拖动或点选下方食物，喂给最合适的牙齿试试看！',
+        chewAnim: null,
+        anatomyPlaced: {}, // slot P-T -> id
+        activeDentalSet: 'milk',
+        archInspected: { milk: false, perm: false },
+        decayLevel: 20, // 0-100
+        decayType: 'milk', // 'milk' | 'perm'
+        quiz: {
+          q1: null, // incisor/canine/molar
+          q2: null, // P enamel
+          q3: null, // 32 perm
+          q4: [],   // multi-select protect teeth
+          q5: [],   // multi-select treat teeth
+          checked: false
+        }
+      },
+
+      // Ch2 interactive states
+      ch2: {
+        sortedFoods: {}, // foodId -> nutrientId
+        meters: { energy: 15, growth: 15, warmth: 15, health: 15, bowel: 15, temp: 15 },
+        dinnerPlate: DATA.initialDinner.map(item => ({ ...item })),
+        diseaseFocus: 'sugar', // 'sugar' | 'fat' | 'salt' | 'fibre'
+        quiz: {
+          q1: null, // carb
+          q2: null, // protein fn
+          q3: null, // diabetes
+          q4: null, // obesity (高脂肪)
+          q5: null, // high salt (高盐分)
+          q6: null, // balanced meal
+          checked: false
+        }
+      },
+
+      // Ch3 interactive states
+      ch3: {
+        placedOrgans: {}, // organId -> true
+        simStep: 0, // 0..6 (6 = finished)
+        simClicks: 0,
+        activeHabit: 'talk',
+        chewCount: 5, // 3..25
+        quiz: {
+          q1: null, // pathway order
+          q2: [null, null, null, null], // 4-step order
+          q3: [], // bad habits multi-select (X)
+          checked: false
+        }
+      },
+
+      // Stage completion flags (for 0/3 star badges & TP report)
+      done: {
+        ch1: [false, false, false],
+        ch2: [false, false, false],
+        ch3: [false, false, false]
+      },
+      tpUnlocked: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false }
+    };
+  }
+
+  let STATE = createInitialState();
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = document.getElementById('toast-box');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function markDone(chap, stageIdx) {
+    STATE.done[chap][stageIdx] = true;
+    updateBadges();
+    recomputeTP();
+  }
+
+  function updateBadges() {
+    ['ch1', 'ch2', 'ch3'].forEach(c => {
+      const count = STATE.done[c].filter(Boolean).length;
+      const el = document.getElementById(`badge-${c}`);
+      if (el) el.textContent = `${count}/3`;
+    });
+  }
+
+  function recomputeTP() {
+    const d1 = STATE.done.ch1, d2 = STATE.done.ch2, d3 = STATE.done.ch3;
+    // TP1: basic recognition (at least 1 Stage 1 done)
+    STATE.tpUnlocked[1] = d1[0] || d2[0] || d3[0];
+    // TP2: explain types/functions across chapters
+    STATE.tpUnlocked[2] = [d1[0], d2[0], d3[0]].filter(Boolean).length >= 2;
+    // TP3: sequence / structure / nutrient functions
+    STATE.tpUnlocked[3] = d1[0] && d2[0] && d3[0];
+    // TP4: compare & infer consequences (Stage 2 experiments)
+    STATE.tpUnlocked[4] = d1[1] || d2[1] || d3[1];
+    // TP5: evaluate & suggest healthy improvements (Stage 2 & 3)
+    STATE.tpUnlocked[5] = [d1[1], d2[1], d3[1]].filter(Boolean).length >= 2 || d2[2];
+    // TP6: master all 3 TP quizzes
+    STATE.tpUnlocked[6] = d1[2] && d2[2] && d3[2];
+  }
+
+  window.resetGame = function resetGame() {
+    DRAG.clearSelection();
+    STATE = createInitialState();
+    window.STATE = STATE;
+    updateBadges();
+    recomputeTP();
+    APP.setChapter('ch1');
+    AUDIO.play('pop');
+    showToast('已重置所有实验进度，重新开始探索！');
+  };
+
+  /* =========================================================================
+   * 4. UNIFIED POINTER DRAG-AND-DROP + TAP-TO-SELECT / TAP-TO-PLACE
+   * ========================================================================= */
+  const DRAG = {
+    selectedPayload: null,
+    onDropCallback: null,
+    ghost: null,
+    activeZone: null,
+
+    clearSelection() {
+      this.selectedPayload = null;
+      document.querySelectorAll('.drag-item.selected').forEach(el => el.classList.remove('selected'));
+      document.querySelectorAll('.drop-zone.highlight, .nutrient-pod.highlight').forEach(el => el.classList.remove('highlight'));
+      if (this.ghost) {
+        this.ghost.remove();
+        this.ghost = null;
+      }
+    },
+
+    bind(rootEl, onDrop) {
+      this.clearSelection();
+      this.onDropCallback = onDrop;
+      const items = rootEl.querySelectorAll('[data-drag-payload]');
+      const zones = rootEl.querySelectorAll('[data-drop-zone]');
+
+      items.forEach(item => {
+        if (item.classList.contains('used')) return;
+        let startX = 0, startY = 0, dragging = false, pointerId = null;
+
+        item.addEventListener('pointerdown', e => {
+          if (e.button && e.button !== 0) return;
+          pointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          dragging = false;
+          AUDIO.ensureCtx();
+
+          const moveHandler = ev => {
+            if (ev.pointerId !== pointerId) return;
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            if (!dragging && Math.hypot(dx, dy) > 7) {
+              dragging = true;
+              this.clearSelection();
+              this.ghost = item.cloneNode(true);
+              this.ghost.classList.add('drag-ghost');
+              this.ghost.style.width = item.offsetWidth + 'px';
+              document.body.appendChild(this.ghost);
+            }
+            if (dragging && this.ghost) {
+              this.ghost.style.left = ev.clientX + 'px';
+              this.ghost.style.top = ev.clientY + 'px';
+              const target = document.elementFromPoint(ev.clientX, ev.clientY);
+              const zone = target ? target.closest('[data-drop-zone]') : null;
+              zones.forEach(z => z.classList.remove('highlight'));
+              if (zone) zone.classList.add('highlight');
+              this.activeZone = zone;
+            }
+          };
+
+          const upHandler = ev => {
+            if (ev.pointerId !== pointerId) return;
+            window.removeEventListener('pointermove', moveHandler);
+            window.removeEventListener('pointerup', upHandler);
+            window.removeEventListener('pointercancel', upHandler);
+
+            if (dragging) {
+              const payload = item.getAttribute('data-drag-payload');
+              const zoneKey = this.activeZone ? this.activeZone.getAttribute('data-drop-zone') : null;
+              this.clearSelection();
+              if (zoneKey && this.onDropCallback) {
+                this.onDropCallback(payload, zoneKey);
+              }
+            } else {
+              // Tap-to-select fallback
+              const payload = item.getAttribute('data-drag-payload');
+              const already = item.classList.contains('selected');
+              this.clearSelection();
+              if (!already) {
+                this.selectedPayload = payload;
+                item.classList.add('selected');
+                AUDIO.play('pop');
+                showToast('已选中！请点选或拖到对应的目标位置');
+              }
+            }
+          };
+
+          window.addEventListener('pointermove', moveHandler);
+          window.addEventListener('pointerup', upHandler);
+          window.addEventListener('pointercancel', upHandler);
+        });
+      });
+
+      zones.forEach(zone => {
+        zone.addEventListener('click', () => {
+          if (this.selectedPayload && this.onDropCallback) {
+            const payload = this.selectedPayload;
+            const zoneKey = zone.getAttribute('data-drop-zone');
+            this.clearSelection();
+            this.onDropCallback(payload, zoneKey);
+          }
+        });
+      });
+    }
+  };
+
+  /* =========================================================================
+   * 5. INLINE SVG GENERATORS
+   * ========================================================================= */
+  const SVG = {
+    // Ch1 Stage 1.1: Interactive Mouth with 3 tooth zones
+    chewMouth(chewed, animType) {
+      const incClass = animType === 'incisor' ? 'anim-chew' : '';
+      const canClass = animType === 'canine' ? 'anim-chew' : '';
+      const molClass = animType === 'molar' ? 'anim-chew' : '';
+      return `
+      <svg viewBox="0 0 420 270" aria-label="口腔牙齿互动示意图">
+        <defs>
+          <radialGradient id="mouthBg" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#FF9AA2"/>
+            <stop offset="100%" stop-color="#D64550"/>
+          </radialGradient>
+        </defs>
+        <!-- Outer lips -->
+        <rect x="20" y="18" width="380" height="234" rx="115" fill="#FDE2E4" stroke="#E57A84" stroke-width="4"/>
+        <ellipse cx="210" cy="135" rx="165" ry="96" fill="url(#mouthBg)" stroke="#C94A56" stroke-width="4"/>
+        <!-- Tongue -->
+        <ellipse cx="210" cy="182" rx="92" ry="42" fill="#FF758F" opacity="0.9"/>
+        <path d="M210 155 Q210 190 210 210" stroke="#E05770" stroke-width="3" fill="none"/>
+
+        <!-- Left & Right Molars (臼齿) -->
+        <g data-drop-zone="molar" class="${molClass}" style="cursor:pointer;">
+          <rect x="44" y="92" width="66" height="86" rx="14" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-dasharray="5 4" stroke-width="2"/>
+          <rect x="55" y="102" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="80" y="100" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="55" y="140" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="80" y="142" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <text x="77" y="84" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">臼齿 ${chewed.molar ? '✓' : ''}</text>
+        </g>
+
+        <g data-drop-zone="molar" class="${molClass}" style="cursor:pointer;">
+          <rect x="310" y="92" width="66" height="86" rx="14" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-dasharray="5 4" stroke-width="2"/>
+          <rect x="318" y="100" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="343" y="102" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="318" y="142" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="343" y="140" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <text x="343" y="84" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">臼齿 ${chewed.molar ? '✓' : ''}</text>
+        </g>
+
+        <!-- Canines (犬齿) -->
+        <g data-drop-zone="canine" class="${canClass}" style="cursor:pointer;">
+          <rect x="114" y="54" width="42" height="145" rx="12" fill="rgba(255,255,255,0.16)" stroke="#FFE066" stroke-dasharray="5 4" stroke-width="2"/>
+          <polygon points="124,78 146,78 135,112" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <polygon points="124,174 146,174 135,140" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <text x="135" y="48" text-anchor="middle" fill="#FFF3BF" font-size="14" font-weight="700">犬齿 ${chewed.canine ? '✓' : ''}</text>
+        </g>
+
+        <g data-drop-zone="canine" class="${canClass}" style="cursor:pointer;">
+          <rect x="264" y="54" width="42" height="145" rx="12" fill="rgba(255,255,255,0.16)" stroke="#FFE066" stroke-dasharray="5 4" stroke-width="2"/>
+          <polygon points="274,78 296,78 285,112" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <polygon points="274,174 296,174 285,140" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <text x="285" y="48" text-anchor="middle" fill="#FFF3BF" font-size="14" font-weight="700">犬齿 ${chewed.canine ? '✓' : ''}</text>
+        </g>
+
+        <!-- Incisors (门齿) -->
+        <g data-drop-zone="incisor" class="${incClass}" style="cursor:pointer;">
+          <rect x="162" y="50" width="96" height="136" rx="14" fill="rgba(255,255,255,0.2)" stroke="#A5F3FC" stroke-dasharray="5 4" stroke-width="2.5"/>
+          <rect x="168" y="66" width="18" height="30" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="189" y="64" width="19" height="32" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="212" y="64" width="19" height="32" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="234" y="66" width="18" height="30" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+
+          <rect x="170" y="148" width="17" height="24" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="190" y="146" width="18" height="26" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="212" y="146" width="18" height="26" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="233" y="148" width="17" height="24" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <text x="210" y="42" text-anchor="middle" fill="#E0F2FE" font-size="15" font-weight="700">门齿 ${chewed.incisor ? '✓' : ''}</text>
+        </g>
+      </svg>`;
+    },
+
+    // Ch1 Stage 1.2 & Stage 2: Tooth Cross Section (with optional decay overlay)
+    toothAnatomy(placed, decayLevel = null, isMilk = false) {
+      const showDecay = decayLevel !== null;
+      const d = decayLevel || 0;
+      const enamelStroke = isMilk ? 3 : 6;
+      const slotText = (slot) => {
+        if (!placed) return slot;
+        const partId = placed[slot];
+        if (!partId) return `${slot} (空)`;
+        const found = DATA.anatomyParts.find(p => p.id === partId);
+        return found ? `${slot}: ${found.zh}` : slot;
+      };
+
+      // Cavity size based on decayLevel
+      const cavRadius = d > 5 ? 6 + (d / 100) * 34 : 0;
+      const reachDentine = d >= 35;
+      const reachNerve = d >= 75;
+
+      return `
+      <svg viewBox="0 0 400 310" aria-label="牙齿内部结构剖面图">
+        <!-- Jaw bone background -->
+        <path d="M55 155 Q55 295 200 295 Q345 295 345 155 Z" fill="#F5E6D3" stroke="#D5B895" stroke-width="2"/>
+        <!-- Gum (R) -->
+        <path d="M48 145 Q85 120 120 148 L120 185 Q75 185 48 165 Z" fill="#FDA4AF" stroke="#E11D48" stroke-width="2"/>
+        <path d="M352 145 Q315 120 280 148 L280 185 Q325 185 352 165 Z" fill="#FDA4AF" stroke="#E11D48" stroke-width="2"/>
+
+        <!-- Outer Tooth & Enamel (P) -->
+        <path d="M105 135 C95 65, 130 28, 165 38 C185 44, 215 44, 235 38 C270 28, 305 65, 295 135
+                 C285 185, 265 268, 240 272 C222 274, 212 215, 200 215 C188 215, 178 274, 160 272 C135 268, 115 185, 105 135 Z"
+              fill="#FFFFFF" stroke="#94A3B8" stroke-width="${enamelStroke}"/>
+
+        <!-- Dentine (Q) -->
+        <path d="M122 132 C115 78, 142 48, 170 54 C188 58, 212 58, 230 54 C258 48, 285 78, 278 132
+                 C268 175, 250 245, 235 250 C222 252, 212 195, 200 195 C188 195, 178 252, 165 250 C150 245, 132 175, 122 132 Z"
+              fill="#FEF08A" stroke="#EAB308" stroke-width="2"/>
+
+        <!-- Pulp Chamber -->
+        <path d="M168 135 C166 100, 185 92, 200 92 C215 92, 234 100, 232 135
+                 L224 242 L214 242 L205 162 L195 162 L186 242 L176 242 Z"
+              fill="#FECDD3" stroke="#FB7185" stroke-width="1.5"/>
+
+        <!-- Blood vessels (T) -->
+        <path d="M178 275 L182 140 M222 275 L218 140 M182 140 Q200 112 218 140"
+              stroke="#DC2626" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+        <!-- Nerves (S) -->
+        <path d="M185 275 L192 128 M215 275 L208 128 M192 128 Q200 105 208 128"
+              stroke="#D97706" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>
+
+        ${showDecay && cavRadius > 0 ? `
+          <!-- Bacteria & Decay Cavity -->
+          <path d="M235 38 Q255 58 ${235 - cavRadius * 0.6} ${45 + cavRadius * 1.4} Q215 ${55 + cavRadius * 1.2} 222 40 Z"
+                fill="${reachNerve ? '#451A03' : '#78350F'}" opacity="0.92"/>
+          <circle cx="238" cy="48" r="${Math.min(18, cavRadius * 0.45)}" fill="#451A03"/>
+          ${reachDentine ? `<circle cx="226" cy="74" r="${Math.min(14, cavRadius * 0.35)}" fill="#78350F"/>` : ''}
+          ${reachNerve ? `
+            <g class="anim-zap">
+              <path d="M204 102 L222 86 L214 104 L232 95" stroke="#EF4444" stroke-width="4" fill="none"/>
+              <text x="200" y="22" text-anchor="middle" fill="#DC2626" font-size="16" font-weight="700">⚡ 痛！细菌触及神经了！</text>
+            </g>` : ''}
+        ` : ''}
+
+        ${!showDecay ? `
+          <!-- Pointer lines P, Q, R, S, T -->
+          <line x1="255" y1="48" x2="310" y2="34" stroke="#334155" stroke-width="2"/>
+          <circle cx="255" cy="48" r="4" fill="#18988B"/>
+          <line x1="258" y1="88" x2="310" y2="86" stroke="#334155" stroke-width="2"/>
+          <circle cx="258" cy="88" r="4" fill="#18988B"/>
+          <line x1="305" y1="150" x2="310" y2="144" stroke="#334155" stroke-width="2"/>
+          <circle cx="300" cy="148" r="4" fill="#18988B"/>
+          <line x1="208" y1="138" x2="310" y2="198" stroke="#334155" stroke-width="2"/>
+          <circle cx="208" cy="138" r="4" fill="#18988B"/>
+          <line x1="220" y1="242" x2="310" y2="252" stroke="#334155" stroke-width="2"/>
+          <circle cx="220" cy="242" r="4" fill="#18988B"/>
+
+          <!-- Labels on right -->
+          ${[
+            { slot: 'P', y: 18 },
+            { slot: 'Q', y: 70 },
+            { slot: 'R', y: 126 },
+            { slot: 'S', y: 182 },
+            { slot: 'T', y: 236 }
+          ].map(item => {
+            const isFilled = placed && placed[item.slot];
+            return `
+            <g data-drop-zone="${item.slot}" style="cursor:pointer;">
+              <rect x="308" y="${item.y}" width="84" height="34" rx="9"
+                    fill="${isFilled ? '#DCFCE7' : '#F8FAFC'}"
+                    stroke="${isFilled ? '#16A34A' : '#64748B'}" stroke-width="2"
+                    stroke-dasharray="${isFilled ? 'none' : '4 3'}"/>
+              <text x="350" y="${item.y + 22}" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">${slotText(item.slot)}</text>
+            </g>`;
+          }).join('')}
+        ` : ''}
+      </svg>`;
+    },
+
+    // Ch1 Stage 1.3: Milk (20) vs Permanent (32) Interactive Dental Arch
+    dentalArch(mode) {
+      const isMilk = mode === 'milk';
+      // Upper arch (10 for milk, 16 for perm), Lower arch mirrored
+      const renderHalf = (isUpper) => {
+        const count = isMilk ? 10 : 16;
+        const cx = 170;
+        const cy = isUpper ? 132 : 148;
+        const rx = isMilk ? 96 : 114;
+        const ry = isMilk ? 86 : 102;
+        const teeth = [];
+        for (let i = 0; i < count; i++) {
+          const t = (i + 0.5) / count; // 0..1 from left to right
+          const angle = Math.PI * (0.08 + t * 0.84);
+          const x = cx - Math.cos(angle) * rx;
+          const y = isUpper ? cy - Math.sin(angle) * ry : cy + Math.sin(angle) * ry;
+          // Classify position: middle 4 = incisor, adjacent 2 = canine, rest = molar
+          const midDist = Math.abs(i - (count - 1) / 2);
+          let kind = 'molar', color = '#FDE68A', r = isMilk ? 9 : 10.5;
+          if (midDist < 2) { kind = 'incisor'; color = '#BAE6FD'; r = isMilk ? 8 : 9; }
+          else if (midDist < 3) { kind = 'canine'; color = '#FBCFE8'; r = isMilk ? 8.5 : 9.5; }
+          teeth.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" stroke="#475569" stroke-width="1.8" data-tooth-kind="${kind}"/>`);
+        }
+        return teeth.join('');
+      };
+
+      return `
+      <svg viewBox="0 0 340 280" aria-label="${isMilk ? '乳牙20颗' : '恒牙32颗'}牙弓分布图">
+        <ellipse cx="170" cy="140" rx="${isMilk ? 122 : 140}" ry="${isMilk ? 115 : 128}" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="3"/>
+        <text x="170" y="145" text-anchor="middle" font-size="16" font-weight="700" fill="#BE123C">
+          ${isMilk ? '乳牙：共 20 颗' : '恒牙：共 32 颗'}
+        </text>
+        ${renderHalf(true)}
+        ${renderHalf(false)}
+        <!-- Legend -->
+        <circle cx="52" cy="266" r="6" fill="#BAE6FD" stroke="#475569"/>
+        <text x="62" y="270" font-size="12" fill="#334155">门齿(${isMilk ? 8 : 8})</text>
+        <circle cx="142" cy="266" r="6" fill="#FBCFE8" stroke="#475569"/>
+        <text x="152" y="270" font-size="12" fill="#334155">犬齿(${isMilk ? 4 : 4})</text>
+        <circle cx="228" cy="266" r="6" fill="#FDE68A" stroke="#475569"/>
+        <text x="238" y="270" font-size="12" fill="#334155">臼齿(${isMilk ? 8 : 20})</text>
+      </svg>`;
+    },
+
+    // Ch2: Food Pyramid Meter
+    foodPyramid(plate) {
+      let carb = 0, veg = 0, protein = 0, junk = 0, water = 0;
+      plate.forEach(it => {
+        carb += it.carb || 0;
+        veg += it.veg || 0;
+        protein += it.protein || 0;
+        junk += it.junk || 0;
+        water += it.water || 0;
+      });
+      const balanced = carb >= 1 && carb <= 1.5 && veg >= 2 && protein >= 1 && protein <= 2 && junk === 0 && water >= 1;
+      return `
+      <svg viewBox="0 0 320 230" aria-label="食物金字塔均衡表">
+        <!-- Tier 4 (Top): Fats/Sugar/Salt -->
+        <polygon points="160,18 125,62 195,62" fill="${junk > 0 ? '#FCA5A5' : '#D1FAE5'}" stroke="#475569" stroke-width="2"/>
+        <text x="160" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">少吃油盐糖</text>
+        <!-- Tier 3: Protein -->
+        <polygon points="125,62 195,62 225,108 95,108" fill="${protein >= 1 ? '#FDE68A' : '#F1F5F9'}" stroke="#475569" stroke-width="2"/>
+        <text x="160" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">适量蛋白质 (${protein})</text>
+        <!-- Tier 2: Veg & Fruit -->
+        <polygon points="95,108 225,108 260,158 60,158" fill="${veg >= 2 ? '#A7F3D0' : '#FEF3C7'}" stroke="#475569" stroke-width="2"/>
+        <text x="160" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">多吃蔬果 (${veg})</text>
+        <!-- Tier 1: Carbs -->
+        <polygon points="60,158 260,158 292,206 28,206" fill="${carb >= 1 && carb <= 1.5 ? '#BFDBFE' : '#FDE68A'}" stroke="#475569" stroke-width="2"/>
+        <text x="160" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">足够碳水化合物 (${carb}份) · 水:${water}</text>
+        <text x="160" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="${balanced ? '#15803D' : '#B45309'}">
+          ${balanced ? '🎉 均衡晚餐达成！' : '提示：减少高油糖食物，多加蔬果和白开水'}
+        </text>
+      </svg>`;
+    },
+
+    // Ch3: Human Digestive Tract (Stage 1.1 & 1.2 & Stage 2)
+    digestiveTract({ placed = null, simStep = null, habit = null, chewCount = 15 }) {
+      const isAssemble = placed !== null;
+      const isSim = simStep !== null;
+      const isHabit = habit !== null;
+      const badHabit = isHabit && (habit !== 'good' || chewCount < 10);
+
+      // Coordinates of food bolus per simStep (0..6)
+      const bolusCoords = [
+        { x: 145, y: 54, label: '食物进入口腔', color: '#F59E0B', r: 11 },
+        { x: 145, y: 122, label: '食道输送碎食', color: '#FBBF24', r: 9 },
+        { x: 162, y: 196, label: '胃液变成黏稠糊状', color: '#D97706', r: 14 },
+        { x: 145, y: 274, label: '小肠吸收营养素 ✨', color: '#10B981', r: 10 },
+        { x: 92, y: 242, label: '大肠吸收水分 💧', color: '#78350F', r: 10 },
+        { x: 145, y: 344, label: '粪便由肛门排出', color: '#713F12', r: 9 },
+        { x: 145, y: 368, label: '消化完成！', color: '#16A34A', r: 0 }
+      ];
+      const curBolus = isSim ? bolusCoords[Math.min(simStep, 6)] : null;
+
+      return `
+      <svg viewBox="0 0 310 385" aria-label="人类消化系统示意图">
+        <!-- Body Silhouette -->
+        <path d="M110 20 C110 5, 180 5, 180 20 C195 35, 195 75, 178 88 L232 108 L242 230 L215 232 L208 145 L205 362 L85 362 L82 145 L75 232 L48 230 L58 108 L112 88 C95 75, 95 35, 110 20 Z"
+              fill="#F1F5F9" stroke="#CBD5E1" stroke-width="3"/>
+
+        <!-- 口腔 Mouth -->
+        <path d="M130 48 Q145 62 162 50 Q148 40 130 48 Z" fill="#FB7185" stroke="#E11D48" stroke-width="2"/>
+        <!-- 食道 Oesophagus -->
+        <rect x="139" y="60" width="12" height="106" rx="5" fill="#FDBA74" stroke="#EA580C" stroke-width="2"/>
+        <!-- 胃 Stomach -->
+        <path d="M142 164 C178 160, 196 196, 178 218 C162 234, 134 218, 138 192 C140 180, 142 172, 142 164 Z"
+              fill="#FDE047" stroke="#CA8A04" stroke-width="2.5" class="${badHabit ? 'anim-shake' : ''}"/>
+        <!-- 大肠 Large intestine -->
+        <path d="M100 310 L96 232 Q96 218 112 220 L182 226 Q196 228 194 244 L190 315 Q190 330 162 330 L145 330"
+              fill="none" stroke="#FCA5A5" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M100 310 L96 232 Q96 218 112 220 L182 226 Q196 228 194 244 L190 315 Q190 330 162 330 L145 330"
+              fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="6 4"/>
+        <!-- 小肠 Small intestine -->
+        <path d="M118 250 Q145 238 172 252 Q145 266 118 278 Q145 292 172 302 Q145 314 124 316"
+              fill="none" stroke="#FBBF24" stroke-width="14" stroke-linecap="round"/>
+        <path d="M118 250 Q145 238 172 252 Q145 266 118 278 Q145 292 172 302 Q145 314 124 316"
+              fill="none" stroke="#B45309" stroke-width="1.5"/>
+        <!-- 肛门 Anus -->
+        <rect x="137" y="330" width="16" height="22" rx="6" fill="#D97706" stroke="#78350F" stroke-width="2"/>
+
+        ${isAssemble ? DATA.organs.map(o => {
+          const ok = placed[o.id];
+          const sideX = o.id === 'large_int' ? 6 : 210;
+          return `
+          <line x1="${o.x}" y1="${o.y}" x2="${o.id === 'large_int' ? 88 : 210}" y2="${o.y}" stroke="#475569" stroke-width="1.8"/>
+          <circle cx="${o.x}" cy="${o.y}" r="4.5" fill="${ok ? '#16A34A' : '#7A5AF8'}"/>
+          <g data-drop-zone="${o.id}" style="cursor:pointer;">
+            <rect x="${sideX}" y="${o.y - 16}" width="92" height="32" rx="8"
+                  fill="${ok ? '#DCFCE7' : '#FFFFFF'}"
+                  stroke="${ok ? '#16A34A' : '#7A5AF8'}" stroke-width="2"
+                  stroke-dasharray="${ok ? 'none' : '4 2'}"/>
+            <text x="${sideX + 46}" y="${o.y + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">
+              ${ok ? `${o.zh} ✓` : '放置器官'}
+            </text>
+          </g>`;
+        }).join('') : ''}
+
+        ${isSim && curBolus ? `
+          ${curBolus.r > 0 ? `<circle cx="${curBolus.x}" cy="${curBolus.y}" r="${curBolus.r}" fill="${curBolus.color}" stroke="#FFFFFF" stroke-width="2.5" class="anim-pulse"/>` : ''}
+          ${simStep === 3 ? `
+            <circle cx="122" cy="260" r="4" fill="#10B981" class="anim-pulse"/>
+            <circle cx="174" cy="276" r="4" fill="#10B981" class="anim-pulse"/>
+            <circle cx="145" cy="296" r="4" fill="#10B981" class="anim-pulse"/>` : ''}
+          ${simStep === 4 ? `
+            <circle cx="72" cy="236" r="4" fill="#3B82F6" class="anim-pulse"/>
+            <circle cx="72" cy="256" r="4" fill="#3B82F6" class="anim-pulse"/>` : ''}
+          <rect x="45" y="358" width="220" height="24" rx="10" fill="#1E293B" opacity="0.88"/>
+          <text x="155" y="374" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">${curBolus.label}</text>
+        ` : ''}
+
+        ${isHabit ? `
+          ${badHabit ? `
+            <circle cx="145" cy="86" r="10" fill="#EF4444" class="anim-zap"/>
+            <text x="155" y="374" text-anchor="middle" font-size="14" font-weight="700" fill="#DC2626">⚠️ 警告：容易噎到或胃消化不良！</text>
+          ` : `
+            <circle cx="162" cy="196" r="11" fill="#16A34A" class="anim-pulse"/>
+            <text x="155" y="374" text-anchor="middle" font-size="14" font-weight="700" fill="#15803D">✅ 食物充分嚼碎，消化好顺畅！</text>
+          `}
+        ` : ''}
+      </svg>`;
+    }
+  };
+
+  /* =========================================================================
+   * 6. SHARED UI HELPERS
+   * ========================================================================= */
+  function triTag(zh, en, bm) {
+    return `<span class="tri-label"><span class="tri-zh">${zh}</span><span class="tri-sub">${en} · ${bm}</span></span>`;
+  }
+
+  function renderChapterShell(chapKey, titleZh, titleTri, spText, bodyHtml) {
+    const st = STATE.activeStage[chapKey];
+    const doneArr = STATE.done[chapKey];
+    return `
+      <div class="chapter-banner">
+        <div class="chapter-heading">
+          <h2>${titleZh} <span class="tri-inline">${titleTri}</span></h2>
+          <div class="sp-note">${spText}</div>
+        </div>
+        <div class="stage-tabs">
+          <button class="stage-btn ${st === 1 ? 'active' : ''}" onclick="APP.setStage('${chapKey}', 1)">
+            ① 引导探索 ${doneArr[0] ? '⭐' : ''}
+          </button>
+          <button class="stage-btn ${st === 2 ? 'active' : ''}" onclick="APP.setStage('${chapKey}', 2)">
+            ② 自由实验 ${doneArr[1] ? '⭐' : ''}
+          </button>
+          <button class="stage-btn ${st === 3 ? 'active' : ''}" onclick="APP.setStage('${chapKey}', 3)">
+            ③ TP 闯关 ${doneArr[2] ? '⭐' : ''}
+          </button>
+        </div>
+      </div>
+      <div class="kps-bar">
+        <strong>科学程序技能 (KPS):</strong>
+        ${DATA.kps.map(k => `<span class="kps-chip">${k.zh} (${k.en} · ${k.bm})</span>`).join('')}
+      </div>
+      ${bodyHtml}
+    `;
+  }
+
+  /* =========================================================================
+   * 7. CHAPTER 1 RENDERER: 牙宝贝实验室 (SK 3.1)
+   * ========================================================================= */
+  const CHAPTER1 = {
+    render() {
+      const stage = STATE.activeStage.ch1;
+      let inner = '';
+      if (stage === 1) inner = this.renderStage1();
+      else if (stage === 2) inner = this.renderStage2();
+      else inner = this.renderStage3();
+
+      return renderChapterShell(
+        'ch1',
+        '🦷 第一关：牙宝贝实验室',
+        'Teeth · Gigi',
+        'KSSR Semakan SK 3.1 | 学习标准：SP 3.1.1 – SP 3.1.5',
+        inner
+      );
+    },
+
+    renderStage1() {
+      const sub = STATE.ch1SubTab;
+      const subNav = `
+        <div class="subtab-bar">
+          <button class="subtab-btn ${sub === 'types' ? 'active' : ''}" onclick="CHAPTER1.setSubTab('types')">1. 牙齿种类与功能 (SP 3.1.1)</button>
+          <button class="subtab-btn ${sub === 'anatomy' ? 'active' : ''}" onclick="CHAPTER1.setSubTab('anatomy')">2. 牙齿内部结构 (SP 3.1.2)</button>
+          <button class="subtab-btn ${sub === 'sets' ? 'active' : ''}" onclick="CHAPTER1.setSubTab('sets')">3. 乳牙与恒牙对比 (SP 3.1.3)</button>
+        </div>`;
+
+      if (sub === 'types') {
+        const c = STATE.ch1;
+        const allDone = c.chewed.incisor && c.chewed.canine && c.chewed.molar;
+        return `<div class="card">${subNav}
+          <div class="grid-2">
+            <div>
+              ${SVG.chewMouth(c.chewed, c.chewAnim)}
+            </div>
+            <div>
+              <h3 class="card-title">🍽️ 口腔咀嚼体验台</h3>
+              <p>把食物<strong>拖动</strong>（或点选后点击口腔牙齿区），看看三种牙齿如何工作！</p>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; margin:12px 0;">
+                ${DATA.toothTypes.map(t => `
+                  <div class="drag-item ${c.chewed[t.id] ? 'used' : ''}" data-drag-payload="${t.id}">
+                    <span style="font-size:24px;">${t.foodEmoji}</span>
+                    ${triTag(t.foodName, t.id === 'incisor' ? 'Cut' : t.id === 'canine' ? 'Tear' : 'Grind', t.action)}
+                  </div>`).join('')}
+              </div>
+              <div class="feedback-box ${allDone ? 'ok' : ''}">${c.chewFeedback}</div>
+              <table class="sci-table" style="margin-top:12px;">
+                <thead><tr><th>牙齿种类</th><th>像什么工具</th><th>功能</th></tr></thead>
+                <tbody>
+                  ${DATA.toothTypes.map(t => `
+                    <tr>
+                      <td><strong>${t.zh}</strong><br><span class="tri-sub">${t.en} · ${t.bm}</span></td>
+                      <td>${t.tool}</td>
+                      <td><strong>${t.action}</strong> ${c.chewed[t.id] ? '✅' : ''}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      if (sub === 'anatomy') {
+        const placed = STATE.ch1.anatomyPlaced;
+        const usedIds = Object.values(placed);
+        const count = usedIds.length;
+        return `<div class="card">${subNav}
+          <div class="grid-2">
+            <div>${SVG.toothAnatomy(placed)}</div>
+            <div>
+              <h3 class="card-title">🔍 牙齿结构标名台 (P – T)</h3>
+              <p>将下方 5 个科学名称拖入或点选放到图中 <strong>P、Q、R、S、T</strong> 对应位置：</p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;">
+                ${DATA.anatomyParts.map(p => `
+                  <div class="drag-item ${usedIds.includes(p.id) ? 'used' : ''}" data-drag-payload="${p.id}">
+                    ${triTag(p.zh, p.en, p.bm)}
+                  </div>`).join('')}
+              </div>
+              <div class="feedback-box ${count === 5 ? 'ok' : ''}">
+                ${count === 5 ? '🎉 全部 5 个结构标对啦！已自动解锁本节探索奖励！' : `已完成 ${count}/5 个标签。点击图片右侧 P–T 框即可填入。`}
+              </div>
+              <div style="margin-top:10px; display:grid; gap:6px;">
+                ${DATA.anatomyParts.filter(p => usedIds.includes(p.id)).map(p => `
+                  <div style="padding:8px 10px; border-radius:10px; background:#F0FDF4; border:1px solid #BBF7D0; font-size:15px;">
+                    <strong>${p.slot} · ${p.zh}</strong> (${p.en} / ${p.bm})：${p.role}
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // sub === 'sets'
+      const mode = STATE.ch1.activeDentalSet;
+      const spec = DATA.dentalSets[mode];
+      const bothInspected = STATE.ch1.archInspected.milk && STATE.ch1.archInspected.perm;
+      return `<div class="card">${subNav}
+        <div class="grid-2">
+          <div>
+            <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+              <button class="btn ${mode === 'milk' ? '' : 'btn-outline'}" onclick="CHAPTER1.switchSet('milk')">👶 第一副：乳牙 (20颗)</button>
+              <button class="btn ${mode === 'perm' ? '' : 'btn-outline'}" onclick="CHAPTER1.switchSet('perm')">🧑 第二副：恒牙 (32颗)</button>
+            </div>
+            ${SVG.dentalArch(mode)}
+          </div>
+          <div>
+            <h3 class="card-title">📊 乳牙 vs 恒牙对比表 (SP 3.1.3)</h3>
+            <p>切换左右两副牙弓，观察门齿、犬齿与臼齿的数量差异（注意：<strong>恒牙多出 12 颗臼齿</strong>！）：</p>
+            <table class="sci-table">
+              <thead>
+                <tr><th>对比项目</th><th>第一副：乳牙<br><span class="tri-sub">Milk teeth · Gigi susu</span></th><th>第二副：恒牙<br><span class="tri-sub">Permanent · Gigi kekal</span></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>门齿数量</td><td>8 颗</td><td>8 颗</td></tr>
+                <tr><td>犬齿数量</td><td>4 颗</td><td>4 颗</td></tr>
+                <tr><td>臼齿数量</td><td><strong>8 颗</strong></td><td><strong>20 颗</strong></td></tr>
+                <tr><td><strong>牙齿总数</strong></td><td><strong>20 颗</strong></td><td><strong>32 颗</strong></td></tr>
+                <tr><td>大小</td><td>较小</td><td>较大</td></tr>
+                <tr><td>坚硬度</td><td>较不坚硬</td><td>较坚硬</td></tr>
+                <tr><td>寿命</td><td>较短（会脱落换牙）</td><td>较长（陪伴一生）</td></tr>
+              </tbody>
+            </table>
+            <div class="feedback-box ${bothInspected ? 'ok' : ''}" style="margin-top:12px;">
+              当前正在观察：<strong>${spec.name}</strong> (${spec.en} · ${spec.bm}) — 共 ${spec.total} 颗，${spec.size}、${spec.hardness}。
+              ${bothInspected ? '<br>✅ 已对比完两副牙齿特征！' : '<br>💡 请点击切换另一副牙齿，完成对比观察。'}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    },
+
+    renderStage2() {
+      const d = STATE.ch1.decayLevel;
+      const isMilk = STATE.ch1.decayType === 'milk';
+      let statusMsg = '✨ 牙齿非常健康！釉质完整地保护着内部结构。';
+      let cls = 'ok';
+      if (d >= 75) {
+        statusMsg = '⚡ 危险！蛀洞已深入牙本质并触及神经（S），引起剧烈牙痛！需要及时找牙医治疗。';
+        cls = 'bad';
+      } else if (d >= 35) {
+        statusMsg = '⚠️ 蛀洞已经穿透釉质（P），进入牙本质（Q），喝冷热饮会开始感到酸痛！';
+        cls = 'warn';
+      } else if (d >= 10) {
+        statusMsg = '🟡 牙齿表面出现菌斑，开始侵蚀外层的釉质（P），快刷牙或漱口！';
+        cls = 'warn';
+      }
+      return `<div class="card">
+        <div class="grid-2">
+          <div id="decay-svg-wrap">${SVG.toothAnatomy(null, d, isMilk)}</div>
+          <div>
+            <h3 class="card-title">🧪 蛀牙透视与护牙模拟器 (SP 3.1.4)</h3>
+            <p>动手操作食物和清洁工具，观察细菌如何影响牙齿的<strong>釉质、牙本质与神经</strong>！</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <button class="btn ${isMilk ? '' : 'btn-outline'}" onclick="CHAPTER1.setDecayType('milk')">乳牙 (釉质较薄)</button>
+              <button class="btn ${!isMilk ? '' : 'btn-outline'}" onclick="CHAPTER1.setDecayType('perm')">恒牙 (釉质较厚)</button>
+            </div>
+            <div style="margin:12px 0;">
+              <label style="font-weight:700;">蛀牙程度调节：<span id="decay-val">${d}</span>%</label>
+              <input type="range" min="0" max="100" value="${d}" style="width:100%; accent-color:var(--ch1-accent);"
+                     oninput="CHAPTER1.setDecay(this.value)" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-soft" onclick="CHAPTER1.adjustDecay(25)">🍭 吃糖果不漱口 (+25%)</button>
+              <button class="btn btn-soft" onclick="CHAPTER1.adjustDecay(20)">🥤 喝甜汽水 (+20%)</button>
+              <button class="btn" onclick="CHAPTER1.adjustDecay(-30)">🪥 早晚刷牙 (-30%)</button>
+              <button class="btn btn-outline" onclick="CHAPTER1.adjustDecay(-20)">💧 饭后漱口 / 牙线 (-20%)</button>
+            </div>
+            <div id="decay-msg" class="feedback-box ${cls}">${statusMsg}</div>
+          </div>
+        </div>
+      </div>`;
+    },
+
+    renderStage3() {
+      const q = STATE.ch1.quiz;
+      return `<div class="card">
+        <h3 class="card-title">🏥 牙医小诊所 TP1–TP6 综合挑战</h3>
+        <div class="quiz-q">
+          <strong>1. [TP1–TP2] 吃鸡腿时，哪种牙齿比较尖锐，能够帮助我们撕裂食物？</strong>
+          <div class="quiz-options">
+            ${[['incisor', '门齿 (Incisors · Gigi kacip)'], ['canine', '犬齿 (Canines · Gigi taring)'], ['molar', '臼齿 (Molars · Gigi geraham)']].map(([k, txt]) => `
+              <button class="opt-btn ${q.q1 === k ? (q.checked ? (k === 'canine' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER1.pickQ('q1','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>2. [TP3] 牙齿结构最外层、最坚硬的白色保护层叫什么？</strong>
+          <div class="quiz-options">
+            ${[['enamel', '釉质 (Enamel · Enamel)'], ['dentine', '牙本质 (Dentine · Dentin)'], ['gum', '牙龈 (Gum · Gusi)']].map(([k, txt]) => `
+              <button class="opt-btn ${q.q2 === k ? (q.checked ? (k === 'enamel' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER1.pickQ('q2','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>3. [TP4] 恒牙 (Permanent teeth · Gigi kekal) 总共有多少颗？</strong>
+          <div class="quiz-options">
+            ${[['20', '20 颗'], ['28', '28 颗'], ['32', '32 颗']].map(([k, txt]) => `
+              <button class="opt-btn ${q.q3 === k ? (q.checked ? (k === '32' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER1.pickQ('q3','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>4. [SP 3.1.4 · TP5] 请选出所有「正确保护牙齿」的方法（多选）：</strong>
+          <div class="quiz-options">
+            ${[
+              ['checkup', '定期让牙医检查牙齿', true],
+              ['rinse', '吃了东西后漱口', true],
+              ['once', '一天只刷一次牙齿', false],
+              ['meat', '少吃蔬菜，多吃肉类', false]
+            ].map(([k, txt, ok]) => {
+              const picked = q.q4.includes(k);
+              const cls = q.checked ? (ok ? 'correct' : (picked ? 'wrong' : '')) : (picked ? 'picked' : '');
+              return `<button class="opt-btn ${cls}" onclick="CHAPTER1.toggleMulti('q4','${k}')">${picked ? '☑️' : '⬜'} ${txt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>5. [SP 3.1.5 · TP6] 请选出所有「有效治疗牙齿疾病」的方法（多选）：</strong>
+          <div class="quiz-options">
+            ${[
+              ['extract_all', '把所有蛀牙都拔除', false],
+              ['braces', '牙齿矫正治疗 (Braces · Pendakap gigi)', true],
+              ['dentures', '装上假牙 (Dentures · Gigi palsu)', true],
+              ['root', '根管治疗 (Root canal · Rawatan akar)', true]
+            ].map(([k, txt, ok]) => {
+              const picked = q.q5.includes(k);
+              const cls = q.checked ? (ok ? 'correct' : (picked ? 'wrong' : '')) : (picked ? 'picked' : '');
+              return `<button class="opt-btn ${cls}" onclick="CHAPTER1.toggleMulti('q5','${k}')">${picked ? '☑️' : '⬜'} ${txt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button class="btn" onclick="CHAPTER1.checkQuiz()">✅ 提交检查答案</button>
+          <button class="btn btn-outline" onclick="CHAPTER1.resetQuiz()">↺ 重做本关测验</button>
+        </div>
+        ${q.checked ? `<div class="feedback-box ${STATE.done.ch1[2] ? 'ok' : 'warn'}">
+          ${STATE.done.ch1[2] ? '🎉 太棒了！第 1 关 TP1–TP6 全部答对！护牙要早晚刷牙至少两次，蛀牙应尽量做补牙或根管治疗来保留真牙哦！' : '💡 提示：第 4 题应选「定期检查 + 饭后漱口」；第 5 题「把所有蛀牙拔除」不是理想做法，正确是矫正、假牙和根管治疗！'}
+        </div>` : ''}
+      </div>`;
+    },
+
+    afterRender() {
+      const stage = STATE.activeStage.ch1;
+      const root = document.getElementById('app-stage');
+      if (stage === 1 && STATE.ch1SubTab === 'types') {
+        DRAG.bind(root, (foodToothId, zoneId) => {
+          const item = DATA.toothTypes.find(t => t.id === foodToothId);
+          if (!item) return;
+          if (foodToothId === zoneId) {
+            STATE.ch1.chewed[zoneId] = true;
+            STATE.ch1.chewAnim = zoneId;
+            STATE.ch1.chewFeedback = `✅ 太棒了！${item.zh}（${item.en} · ${item.bm}）就像${item.tool}，成功把${item.foodName}「${item.action}」了！`;
+            AUDIO.play('crunch');
+            if (STATE.ch1.chewed.incisor && STATE.ch1.chewed.canine && STATE.ch1.chewed.molar) {
+              markDone('ch1', 0);
+              AUDIO.play('fanfare');
+            }
+          } else {
+            const wrong = DATA.toothTypes.find(t => t.id === zoneId);
+            STATE.ch1.chewFeedback = `🤔 用${wrong.zh}来吃${item.foodName}不太顺手哦！${wrong.zh}擅长「${wrong.action}」，试试看适合「${item.action}」${item.foodName}的牙齿吧！`;
+            AUDIO.play('hint');
+          }
+          APP.render();
+        });
+      } else if (stage === 1 && STATE.ch1SubTab === 'anatomy') {
+        DRAG.bind(root, (partId, slot) => {
+          const part = DATA.anatomyParts.find(p => p.id === partId);
+          if (!part) return;
+          if (part.slot === slot) {
+            STATE.ch1.anatomyPlaced[slot] = partId;
+            AUDIO.play('chime');
+            showToast(`✅ 正确！${slot} 是 ${part.zh} (${part.en})`);
+            if (Object.keys(STATE.ch1.anatomyPlaced).length === 5) {
+              markDone('ch1', 0);
+              AUDIO.play('fanfare');
+            }
+            APP.render();
+          } else {
+            AUDIO.play('hint');
+            showToast(`位置 ${slot} 不是${part.zh}哦，再观察剖面指针的位置！`);
+          }
+        });
+      }
+    },
+
+    setSubTab(tab) { STATE.ch1SubTab = tab; AUDIO.play('pop'); APP.render(); },
+    switchSet(mode) {
+      STATE.ch1.activeDentalSet = mode;
+      STATE.ch1.archInspected[mode] = true;
+      if (STATE.ch1.archInspected.milk && STATE.ch1.archInspected.perm) markDone('ch1', 0);
+      AUDIO.play('pop');
+      APP.render();
+    },
+    setDecayType(t) { STATE.ch1.decayType = t; AUDIO.play('pop'); APP.render(); },
+    setDecay(val) {
+      const d = Math.max(0, Math.min(100, Number(val)));
+      STATE.ch1.decayLevel = d;
+      markDone('ch1', 1);
+      const wrap = document.getElementById('decay-svg-wrap');
+      const valEl = document.getElementById('decay-val');
+      const msgEl = document.getElementById('decay-msg');
+      if (wrap && valEl && msgEl) {
+        wrap.innerHTML = SVG.toothAnatomy(null, d, STATE.ch1.decayType === 'milk');
+        valEl.textContent = d;
+        let msg = '✨ 牙齿非常健康！釉质完整地保护着内部结构。', cls = 'ok';
+        if (d >= 75) { msg = '⚡ 危险！蛀洞已深入牙本质并触及神经（S），引起剧烈牙痛！需要及时找牙医治疗。'; cls = 'bad'; }
+        else if (d >= 35) { msg = '⚠️ 蛀洞已经穿透釉质（P），进入牙本质（Q），喝冷热饮会开始感到酸痛！'; cls = 'warn'; }
+        else if (d >= 10) { msg = '🟡 牙齿表面出现菌斑，开始侵蚀外层的釉质（P），快刷牙或漱口！'; cls = 'warn'; }
+        msgEl.className = `feedback-box ${cls}`;
+        msgEl.textContent = msg;
+      } else {
+        APP.render();
+      }
+    },
+    adjustDecay(delta) {
+      STATE.ch1.decayLevel = Math.max(0, Math.min(100, STATE.ch1.decayLevel + delta));
+      markDone('ch1', 1);
+      AUDIO.play(delta < 0 ? 'chime' : 'hint');
+      APP.render();
+    },
+    pickQ(qKey, val) { STATE.ch1.quiz[qKey] = val; STATE.ch1.quiz.checked = false; AUDIO.play('pop'); APP.render(); },
+    toggleMulti(qKey, val) {
+      const arr = STATE.ch1.quiz[qKey];
+      const idx = arr.indexOf(val);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(val);
+      STATE.ch1.quiz.checked = false;
+      AUDIO.play('pop');
+      APP.render();
+    },
+    checkQuiz() {
+      const q = STATE.ch1.quiz;
+      q.checked = true;
+      const ok4 = q.q4.length === 2 && q.q4.includes('checkup') && q.q4.includes('rinse');
+      const ok5 = q.q5.length === 3 && q.q5.includes('braces') && q.q5.includes('dentures') && q.q5.includes('root') && !q.q5.includes('extract_all');
+      const allOk = q.q1 === 'canine' && q.q2 === 'enamel' && q.q3 === '32' && ok4 && ok5;
+      if (allOk) { markDone('ch1', 2); AUDIO.play('fanfare'); }
+      else AUDIO.play('hint');
+      APP.render();
+    },
+    resetQuiz() {
+      STATE.ch1.quiz = { q1: null, q2: null, q3: null, q4: [], q5: [], checked: false };
+      AUDIO.play('pop');
+      APP.render();
+    }
+  };
+
+  /* =========================================================================
+   * 8. CHAPTER 2 RENDERER: 营养能量餐盘实验室 (SK 3.2)
+   * ========================================================================= */
+  const CHAPTER2 = {
+    render() {
+      const stage = STATE.activeStage.ch2;
+      let inner = '';
+      if (stage === 1) inner = this.renderStage1();
+      else if (stage === 2) inner = this.renderStage2();
+      else inner = this.renderStage3();
+
+      return renderChapterShell(
+        'ch2',
+        '🥗 第二关：营养能量餐盘实验室',
+        'Classes of Food · Kelas Makanan',
+        'KSSR Semakan SK 3.2 | 学习标准：SP 3.2.1 – SP 3.2.5（完整 7 大营养素）',
+        inner
+      );
+    },
+
+    renderStage1() {
+      const sorted = STATE.ch2.sortedFoods;
+      const totalSorted = Object.keys(sorted).length;
+      const m = STATE.ch2.meters;
+      return `<div class="card">
+        <div class="grid-2">
+          <div>
+            <h3 class="card-title">🍱 7 大营养素分类能量舱 (SP 3.2.1 & SP 3.2.2)</h3>
+            <p>拖动或点选下方的食物，放进对应的营养素能量舱！（已分类：<strong>${totalSorted}/${DATA.nutrientFoods.length}</strong>）</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+              ${DATA.nutrientFoods.map(f => `
+                <div class="drag-item ${sorted[f.id] ? 'used' : ''}" data-drag-payload="${f.id}">
+                  <span style="font-size:22px;">${f.emoji}</span> ${f.name}
+                </div>`).join('')}
+            </div>
+            <div class="pods-grid">
+              ${DATA.nutrients.map(n => {
+                const inside = DATA.nutrientFoods.filter(f => sorted[f.id] === n.id);
+                return `
+                <div class="nutrient-pod" data-drop-zone="${n.id}">
+                  <div>
+                    <div style="font-size:20px;">${n.icon}</div>
+                    ${triTag(n.zh, n.en, n.bm)}
+                  </div>
+                  <div class="pod-items">${inside.map(x => `<span title="${x.name}">${x.emoji}</span>`).join('') || '<span style="font-size:12px;color:#94A3B8;">放入此处</span>'}</div>
+                  <div style="font-size:12px; font-weight:700; color:${n.color};">功能：${n.fn}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h3 class="card-title">🧒 小朋友身体状态仪表</h3>
+            <div style="background:#FFF8EE; border:2px solid #FDE68A; border-radius:16px; padding:14px;">
+              <div style="text-align:center; font-size:52px; line-height:1.1; margin-bottom:8px;">
+                ${totalSorted >= 8 ? '🏃‍♂️✨' : '🧑'}
+              </div>
+              <p style="text-align:center; margin:0 0 12px 0; font-size:15px;">
+                每归类一种营养素，小人的对应健康指标就会上升！<br>
+                <span class="tri-sub">注：维生素 (Vitamins) 与矿物质 (Minerals) 共同帮助「保持健康」</span>
+              </p>
+              ${[
+                ['⚡ 精力 (碳水化合物)', m.energy, '#F59E0B'],
+                ['💪 成长 (蛋白质)', m.growth, '#EF4444'],
+                ['🧥 保暖 (脂肪)', m.warmth, '#EAB308'],
+                ['🛡️ 健康 (维生素+矿物质)', m.health, '#10B981'],
+                ['🌿 排便顺畅 (膳食纤维)', m.bowel, '#22C55E'],
+                ['💧 体温平衡 (水)', m.temp, '#3B82F6']
+              ].map(([lbl, val, col]) => `
+                <div class="meter-row">
+                  <div class="meter-head"><span>${lbl}</span><span>${Math.min(100, val)}%</span></div>
+                  <div class="meter-track"><div class="meter-fill" style="width:${Math.min(100, val)}%; background:${col};"></div></div>
+                </div>`).join('')}
+            </div>
+            <div class="feedback-box ${totalSorted >= 7 ? 'ok' : ''}">
+              ${totalSorted === DATA.nutrientFoods.length ? '🎉 全部 14 种食物分类完成！你已掌握 7 大营养素及其功能！' :
+                totalSorted >= 7 ? '🌟 探索进展很棒！已解锁本关探索标记，继续把剩下的食物也分完吧！' : '把食物放入上方 7 个营养舱，观察右侧指标变化。'}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    },
+
+    renderStage2() {
+      const tab = STATE.ch2ExpTab;
+      const subNav = `
+        <div class="subtab-bar">
+          <button class="subtab-btn ${tab === 'dinner' ? 'active' : ''}" onclick="CHAPTER2.setExpTab('dinner')">🍽️ 3月25日晚餐大改造 (SP 3.2.3)</button>
+          <button class="subtab-btn ${tab === 'disease' ? 'active' : ''}" onclick="CHAPTER2.setExpTab('disease')">🩺 饮食失衡后果透视仪 (SP 3.2.4)</button>
+        </div>`;
+
+      if (tab === 'dinner') {
+        const plate = STATE.ch2.dinnerPlate;
+        return `<div class="card">${subNav}
+          <div class="grid-2">
+            <div>
+              <h3 class="card-title">📋 3月25日 晚餐清单改造台</h3>
+              <p>原菜单里<strong>白饭太多，且有汽水、炸薯条等高油高糖食物，还缺少蔬菜</strong>。点击餐盘上的食物可「移除」，再从右侧健康食材库添加新食物！</p>
+              <div style="background:#FFFDF7; border:2px dashed var(--ch2-accent); border-radius:16px; padding:12px; min-height:130px;">
+                <div style="font-weight:700; margin-bottom:8px;">当前晚餐餐盘（点击项目可移除）：</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  ${plate.map((it, idx) => `
+                    <button class="util-btn" style="background:${it.junk > 0 ? '#FEE2E2' : '#ECFDF5'}; border-color:${it.junk > 0 ? '#EF4444' : '#10B981'};"
+                            onclick="CHAPTER2.removeDinner(${idx})">
+                      ${it.emoji} ${it.name} ✖
+                    </button>`).join('') || '<span style="color:#94A3B8;">餐盘空空的，快添加健康食物吧！</span>'}
+                </div>
+              </div>
+              <div style="margin-top:14px;">
+                <div style="font-weight:700; margin-bottom:8px;">🥗 健康食材库（点击添加到晚餐）：</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  ${DATA.healthyPantry.map(p => `
+                    <button class="btn btn-soft" onclick="CHAPTER2.addDinner('${p.id}')">+ ${p.emoji} ${p.name}</button>`).join('')}
+                  <button class="btn btn-outline" onclick="CHAPTER2.resetDinner()">↺ 恢复原菜单</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="card-title">🔺 食物金字塔均衡仪表盘</h3>
+              ${SVG.foodPyramid(plate)}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // tab === 'disease'
+      const focus = STATE.ch2.diseaseFocus;
+      const infoMap = {
+        sugar: { title: '过多高糖分食物', disease: '糖尿病 (Diabetes · Kencing manis)', icon: '🍬🥤', desc: '长期喝汽水、吃大量甜食会让血糖长期偏高，引起糖尿病，还会导致蛀牙！' },
+        fat: { title: '过多高脂肪食物', disease: '肥胖 / 痴肥 (Obesity · Obesiti)', icon: '🍟🍗', desc: '孩童经常吃油炸和高脂肪食物，多余能量变成脂肪囤积，将会长得痴肥！' },
+        salt: { title: '过多高盐分食物', disease: '高血压 (High blood pressure · Tekanan darah tinggi)', icon: '🧂🥨', desc: '爱吃太咸或高盐分食物的人，血管负担变重，患上高血压的几率会增加！' },
+        fibre: { title: '缺少膳食纤维与水', disease: '便秘 (Constipation · Sembelit)', icon: '🚫🥬💧', desc: '不爱吃蔬菜水果又不喝白开水，粪便会变干硬，导致排便困难（便秘）！' }
+      };
+      const cur = infoMap[focus];
+      return `<div class="card">${subNav}
+        <h3 class="card-title">🩺 饮食不均衡后果推演台 (SP 3.2.4 & SP 3.2.5)</h3>
+        <p>点击选择不同的不良饮食倾向，观察它如何影响人体健康：</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <button class="btn ${focus === 'sugar' ? '' : 'btn-outline'}" onclick="CHAPTER2.setDisease('sugar')">🍭 多吃高糖分食物</button>
+          <button class="btn ${focus === 'fat' ? '' : 'btn-outline'}" onclick="CHAPTER2.setDisease('fat')">🍟 多吃高脂肪食物</button>
+          <button class="btn ${focus === 'salt' ? '' : 'btn-outline'}" onclick="CHAPTER2.setDisease('salt')">🧂 爱吃高盐分食物</button>
+          <button class="btn ${focus === 'fibre' ? '' : 'btn-outline'}" onclick="CHAPTER2.setDisease('fibre')">🚫 缺少蔬果与水</button>
+        </div>
+        <div class="feedback-box bad" style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <div style="font-size:48px;">${cur.icon}</div>
+          <div>
+            <div style="font-size:20px; font-weight:700;">${cur.title} ➔ 会引起：${cur.disease}</div>
+            <div style="margin-top:4px;">${cur.desc}</div>
+          </div>
+        </div>
+      </div>`;
+    },
+
+    renderStage3() {
+      const q = STATE.ch2.quiz;
+      return `<div class="card">
+        <h3 class="card-title">🏆 营养师 TP1–TP6 综合挑战</h3>
+        <div class="quiz-q">
+          <strong>1. [TP1–TP2] 米饭、面包、饼干和马铃薯主要含有什么营养素？</strong>
+          <div class="quiz-options">
+            ${[['carb', '碳水化合物 (Carbohydrates · Karbohidrat)'], ['protein', '蛋白质 (Protein · Protein)'], ['fat', '脂肪 (Fats · Lemak)']].map(([k, txt]) => `
+              <button class="opt-btn ${q.q1 === k ? (q.checked ? (k === 'carb' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER2.pickQ('q1','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>2. [TP3] 蛋白质 (Protein) 对人体的主要功能是什么？</strong>
+          <div class="quiz-options">
+            ${[['energy', '提供精力'], ['growth', '帮助成长'], ['warmth', '使身体保暖'], ['health', '保持健康']].map(([k, txt]) => `
+              <button class="opt-btn ${q.q2 === k ? (q.checked ? (k === 'growth' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER2.pickQ('q2','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>3. [TP4 · 课本填空] 吃过多高糖分的食物，将会引起 ______。</strong>
+          <div class="quiz-options">
+            ${[['糖尿病', '糖尿病 (Diabetes · Kencing manis)'], ['高盐分', '高盐分'], ['高脂肪', '高脂肪']].map(([k, txt]) => `
+              <button class="opt-btn ${q.q3 === k ? (q.checked ? (k === '糖尿病' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER2.pickQ('q3','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>4. [TP4 · 课本填空] 孩童多吃 ______ 的食物，将会长得痴肥（肥胖）。</strong>
+          <div class="quiz-options">
+            ${[['高脂肪', '高脂肪 (High fat · Tinggi lemak)'], ['高盐分', '高盐分'], ['维生素', '维生素']].map(([k, txt]) => `
+              <button class="opt-btn ${q.q4 === k ? (q.checked ? (k === '高脂肪' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER2.pickQ('q4','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>5. [TP6 · 课本填空] 爱吃 ______ 食物的人，患上高血压的几率会增加。</strong>
+          <div class="quiz-options">
+            ${[['健康', '健康'], ['高盐分', '高盐分 (High salt · Tinggi garam)'], ['糖尿病', '糖尿病']].map(([k, txt]) => `
+              <button class="opt-btn ${q.q5 === k ? (q.checked ? (k === '高盐分' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER2.pickQ('q5','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>6. [TP5] 以下哪一份晚餐最符合食物金字塔的「均衡饮食」标准？</strong>
+          <div class="quiz-options">
+            ${[
+              ['A', '2碗白饭 + 炸鸡腿 + 炸薯条 + 汽水'],
+              ['B', '1碗白饭 + 清蒸鱼 + 炒青菜 + 鲜水果 + 白开水'],
+              ['C', '1块巧克力 + 2杯奶茶']
+            ].map(([k, txt]) => `
+              <button class="opt-btn ${q.q6 === k ? (q.checked ? (k === 'B' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER2.pickQ('q6','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="CHAPTER2.checkQuiz()">✅ 提交检查答案</button>
+          <button class="btn btn-outline" onclick="CHAPTER2.resetQuiz()">↺ 重做本关测验</button>
+        </div>
+        ${q.checked ? `<div class="feedback-box ${STATE.done.ch2[2] ? 'ok' : 'warn'}">
+          ${STATE.done.ch2[2] ? '🎉 太棒了！第 2 关全部满分通过！你已是小小营养师！' : '💡 提示：蛋白质帮助成长；高糖→糖尿病，高脂肪→痴肥，高盐分→高血压；均衡晚餐需要谷类 + 蛋白质 + 蔬果 + 白开水！'}
+        </div>` : ''}
+      </div>`;
+    },
+
+    afterRender() {
+      if (STATE.activeStage.ch2 !== 1) return;
+      const root = document.getElementById('app-stage');
+      DRAG.bind(root, (foodId, podId) => {
+        const food = DATA.nutrientFoods.find(f => f.id === foodId);
+        const pod = DATA.nutrients.find(n => n.id === podId);
+        if (!food || !pod) return;
+        if (food.target === podId) {
+          STATE.ch2.sortedFoods[foodId] = podId;
+          STATE.ch2.meters[pod.meter] = Math.min(100, STATE.ch2.meters[pod.meter] + 30);
+          AUDIO.play('chime');
+          showToast(`✅ ${food.name} 富含 ${pod.zh}（${pod.fn}）！`);
+          if (Object.keys(STATE.ch2.sortedFoods).length >= 7) markDone('ch2', 0);
+          if (Object.keys(STATE.ch2.sortedFoods).length === DATA.nutrientFoods.length) AUDIO.play('fanfare');
+          APP.render();
+        } else {
+          AUDIO.play('hint');
+          showToast(`🤔 ${food.name} 主要不属于 ${pod.zh} 哦，再试一次！`);
+        }
+      });
+    },
+
+    setExpTab(t) { STATE.ch2ExpTab = t; AUDIO.play('pop'); APP.render(); },
+    removeDinner(idx) {
+      STATE.ch2.dinnerPlate.splice(idx, 1);
+      AUDIO.play('pop');
+      this.checkDinnerGoal();
+      APP.render();
+    },
+    addDinner(pId) {
+      const p = DATA.healthyPantry.find(x => x.id === pId);
+      if (!p) return;
+      STATE.ch2.dinnerPlate.push({ ...p, uid: 'p_' + Date.now() + Math.random() });
+      AUDIO.play('chime');
+      this.checkDinnerGoal();
+      APP.render();
+    },
+    resetDinner() {
+      STATE.ch2.dinnerPlate = DATA.initialDinner.map(it => ({ ...it }));
+      AUDIO.play('pop');
+      APP.render();
+    },
+    checkDinnerGoal() {
+      let carb = 0, veg = 0, protein = 0, junk = 0, water = 0;
+      STATE.ch2.dinnerPlate.forEach(it => {
+        carb += it.carb || 0; veg += it.veg || 0; protein += it.protein || 0; junk += it.junk || 0; water += it.water || 0;
+      });
+      if (carb >= 1 && carb <= 1.5 && veg >= 2 && protein >= 1 && protein <= 2 && junk === 0 && water >= 1) {
+        markDone('ch2', 1);
+        AUDIO.play('fanfare');
+      }
+    },
+    setDisease(f) { STATE.ch2.diseaseFocus = f; markDone('ch2', 1); AUDIO.play('pop'); APP.render(); },
+    pickQ(k, v) { STATE.ch2.quiz[k] = v; STATE.ch2.quiz.checked = false; AUDIO.play('pop'); APP.render(); },
+    checkQuiz() {
+      const q = STATE.ch2.quiz;
+      q.checked = true;
+      const ok = q.q1 === 'carb' && q.q2 === 'growth' && q.q3 === '糖尿病' && q.q4 === '高脂肪' && q.q5 === '高盐分' && q.q6 === 'B';
+      if (ok) { markDone('ch2', 2); AUDIO.play('fanfare'); }
+      else AUDIO.play('hint');
+      APP.render();
+    },
+    resetQuiz() {
+      STATE.ch2.quiz = { q1: null, q2: null, q3: null, q4: null, q5: null, q6: null, checked: false };
+      AUDIO.play('pop');
+      APP.render();
+    }
+  };
+
+  /* =========================================================================
+   * 9. CHAPTER 3 RENDERER: 人体消化奇幻之旅 (SK 3.3)
+   * ========================================================================= */
+  const CHAPTER3 = {
+    render() {
+      const stage = STATE.activeStage.ch3;
+      let inner = '';
+      if (stage === 1) inner = this.renderStage1();
+      else if (stage === 2) inner = this.renderStage2();
+      else inner = this.renderStage3();
+
+      return renderChapterShell(
+        'ch3',
+        '🧬 第三关：人体消化奇幻之旅',
+        'Digestion · Pencernaan',
+        'KSSR Semakan SK 3.3 | 学习标准：SP 3.3.1 – SP 3.3.4',
+        inner
+      );
+    },
+
+    renderStage1() {
+      const sub = STATE.ch3SubTab;
+      const subNav = `
+        <div class="subtab-bar">
+          <button class="subtab-btn ${sub === 'assemble' ? 'active' : ''}" onclick="CHAPTER3.setSubTab('assemble')">1. 消化器官拼装台 (SP 3.3.2)</button>
+          <button class="subtab-btn ${sub === 'simulate' ? 'active' : ''}" onclick="CHAPTER3.setSubTab('simulate')">2. 动手推进消化模拟器 (SP 3.3.1 & 3.3.3)</button>
+        </div>`;
+
+      if (sub === 'assemble') {
+        const placed = STATE.ch3.placedOrgans;
+        const count = Object.keys(placed).length;
+        return `<div class="card">${subNav}
+          <div class="grid-2">
+            <div>${SVG.digestiveTract({ placed })}</div>
+            <div>
+              <h3 class="card-title">🧩 人类消化系统拼装台</h3>
+              <p>把 6 个消化器官标签拖入或点选放到人体的正确位置上：</p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;">
+                ${DATA.organs.map(o => `
+                  <div class="drag-item ${placed[o.id] ? 'used' : ''}" data-drag-payload="${o.id}">
+                    ${triTag(o.zh, o.en, o.bm)}
+                  </div>`).join('')}
+              </div>
+              <div class="feedback-box ${count === 6 ? 'ok' : ''}">
+                ${count === 6 ? '🎉 6 个消化器官全部标对啦！现在切换右侧「动手推进消化模拟器」体验食物旅程吧！' : `已放好 ${count}/6 个器官。点击人体图中「放置器官」的虚线框即可填入。`}
+              </div>
+              <div style="margin-top:10px; display:grid; gap:6px;">
+                ${DATA.organs.filter(o => placed[o.id]).map(o => `
+                  <div style="padding:7px 10px; border-radius:10px; background:#F5F3FF; border:1px solid #DDD6FE; font-size:15px;">
+                    <strong>${o.zh}</strong> (${o.en} · ${o.bm})：${o.desc}
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // sub === 'simulate'
+      const step = STATE.ch3.simStep;
+      const clicks = STATE.ch3.simClicks;
+      const finished = step >= 6;
+      const curStation = DATA.digestionStages[Math.min(step, 5)];
+      return `<div class="card">${subNav}
+        <div class="grid-2">
+          <div>${SVG.digestiveTract({ simStep: step })}</div>
+          <div>
+            <h3 class="card-title">🚀 手动推进式消化旅程</h3>
+            <p>食物不会自己走完哦！请你亲手点击操作按钮，一步步推进食物完成消化：</p>
+            <div style="background:#F5F3FF; border:2px solid #C4B5FD; border-radius:16px; padding:14px;">
+              <div style="font-size:15px; color:var(--text-muted); font-weight:700;">
+                当前进度：第 ${Math.min(step + 1, 6)} / 6 站
+              </div>
+              <div style="font-size:21px; font-weight:700; color:var(--ch3-accent); margin:4px 0 10px 0;">
+                ${finished ? '🎉 消化旅程完成！' : curStation.organ}
+              </div>
+              ${!finished ? `
+                <button class="btn" style="width:100%; font-size:18px;" onclick="CHAPTER3.advanceSim()">
+                  ${curStation.btn} (${clicks}/${curStation.needClicks})
+                </button>` : `
+                <button class="btn btn-outline" onclick="CHAPTER3.resetSim()">↺ 再体验一次消化过程</button>`}
+            </div>
+            <div class="feedback-box ${finished ? 'ok' : ''}">
+              ${finished
+                ? '✅ <strong>SP 3.3.3 结论：</strong>食物在口腔、食道、胃、小肠完成消化并吸收营养素后，不被身体需要的残渣在大肠被吸走水分形成粪便，最后由肛门排出体外！'
+                : (step > 0 ? DATA.digestionStages[step - 1].msg : '请点击上方按钮开始第 1 站：在口腔咀嚼食物并与唾液混合！')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    },
+
+    renderStage2() {
+      const hId = STATE.ch3.activeHabit;
+      const hObj = DATA.habits.find(h => h.id === hId) || DATA.habits[0];
+      const chew = STATE.ch3.chewCount;
+      return `<div class="card">
+        <div class="grid-2">
+          <div id="habit-svg-wrap">${SVG.digestiveTract({ habit: hId, chewCount: chew })}</div>
+          <div>
+            <h3 class="card-title">🍽️ 餐桌习惯透视模拟器 (SP 3.3.4)</h3>
+            <p>切换不同的进食习惯并调整每口咀嚼次数，观察透视图里消化道的变化：</p>
+            <div style="display:grid; gap:8px; margin-bottom:14px;">
+              ${DATA.habits.map(h => `
+                <button class="opt-btn ${hId === h.id ? 'picked' : ''}" onclick="CHAPTER3.setHabit('${h.id}')">
+                  ${h.bad ? '⚠️' : '✅'} ${h.label}
+                </button>`).join('')}
+            </div>
+            <div style="margin:12px 0;">
+              <label style="font-weight:700;">每口咀嚼次数调节：<strong id="chew-val">${chew} 次</strong> <span id="chew-note">${chew < 10 ? '（吞太快啦！）' : '（细嚼慢咽真棒！）'}</span></label>
+              <input type="range" min="3" max="25" value="${chew}" style="width:100%; accent-color:var(--ch3-accent);"
+                     oninput="CHAPTER3.setChew(this.value)" />
+            </div>
+            <div id="habit-msg" class="feedback-box ${!hObj.bad && chew >= 10 ? 'ok' : 'bad'}">
+              ${hObj.effect}
+              ${chew < 10 ? '<br>⚠️ 你调节的咀嚼次数太少，大块食物进入胃里会增加消化负担！' : ''}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    },
+
+    renderStage3() {
+      const q = STATE.ch3.quiz;
+      const seqTexts = [
+        '大肠吸收食物中的水分，剩下的残渣形成粪便，由肛门排出体外。',
+        '食物进入口腔里，牙齿和舌头把食物磨碎，使食物与唾液混合。',
+        '食物通过食道被运输到胃里。胃里的液体会把食物变成黏稠的糊状。',
+        '糊状的食物进入小肠，再次被分解。食物中的营养素被吸收。'
+      ];
+      return `<div class="card">
+        <h3 class="card-title">🛡️ 消化护卫队 TP1–TP6 挑战</h3>
+
+        <div class="quiz-q">
+          <strong>1. [TP1–TP2] 食物经过人类消化系统的正确顺序是？</strong>
+          <div class="quiz-options">
+            ${[
+              ['A', '口腔 → 胃 → 食道 → 小肠 → 大肠 → 肛门'],
+              ['B', '口腔 → 食道 → 胃 → 小肠 → 大肠 → 肛门'],
+              ['C', '口腔 → 食道 → 小肠 → 胃 → 大肠 → 肛门']
+            ].map(([k, txt]) => `
+              <button class="opt-btn ${q.q1 === k ? (q.checked ? (k === 'B' ? 'correct' : 'wrong') : 'picked') : ''}"
+                      onclick="CHAPTER3.pickQ('q1','${k}')">${txt}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>2. [TP3, TP5, TP6 · 课本排序题] 请为以下 4 项消化过程选择正确的顺序（1 至 4）：</strong>
+          <div style="display:grid; gap:8px; margin-top:10px;">
+            ${seqTexts.map((txt, idx) => `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:1.5px solid var(--border-soft); border-radius:10px; flex-wrap:wrap;">
+                <span style="flex:1; min-width:220px;">${txt}</span>
+                <select style="min-height:42px; padding:4px 10px; border-radius:8px; border:2px solid var(--ch3-accent); font-size:16px; font-weight:700;"
+                        onchange="CHAPTER3.setSeq(${idx}, this.value)">
+                  <option value="">选顺序...</option>
+                  ${[1, 2, 3, 4].map(n => `<option value="${n}" ${q.q2[idx] === n ? 'selected' : ''}>第 ${n} 步</option>`).join('')}
+                </select>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <strong>3. [SP 3.3.4 · TP4] 把「会引起消化不良的习惯」选出来（多选，打 ✗ 的项目）：</strong>
+          <div class="quiz-options">
+            ${DATA.habits.map(h => {
+              const picked = q.q3.includes(h.id);
+              const cls = q.checked ? (h.bad ? 'correct' : (picked ? 'wrong' : '')) : (picked ? 'picked' : '');
+              return `<button class="opt-btn ${cls}" onclick="CHAPTER3.toggleHabitQ('${h.id}')">${picked ? '❌' : '⬜'} ${h.label}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="CHAPTER3.checkQuiz()">✅ 提交检查答案</button>
+          <button class="btn btn-outline" onclick="CHAPTER3.resetQuiz()">↺ 重做本关测验</button>
+        </div>
+        ${q.checked ? `<div class="feedback-box ${STATE.done.ch3[2] ? 'ok' : 'warn'}">
+          ${STATE.done.ch3[2] ? '🎉 恭喜通关第 3 关！你完全掌握了三年级人类消化系统的秘密！' : '💡 提示：正确顺序为 口腔→食道→胃→小肠→大肠→肛门；第 2 题顺序从上到下依次是 4、1、2、3；第 3 题应选出 3 个不良习惯（高谈阔论、奔跑、跳跃）！'}
+        </div>` : ''}
+      </div>`;
+    },
+
+    afterRender() {
+      if (STATE.activeStage.ch3 === 1 && STATE.ch3SubTab === 'assemble') {
+        const root = document.getElementById('app-stage');
+        DRAG.bind(root, (organId, zoneId) => {
+          const o = DATA.organs.find(x => x.id === organId);
+          if (!o) return;
+          if (organId === zoneId) {
+            STATE.ch3.placedOrgans[organId] = true;
+            AUDIO.play('chime');
+            showToast(`✅ 正确！${o.zh} (${o.en} · ${o.bm})`);
+            if (Object.keys(STATE.ch3.placedOrgans).length === 6) {
+              markDone('ch3', 0);
+              AUDIO.play('fanfare');
+            }
+            APP.render();
+          } else {
+            AUDIO.play('hint');
+            showToast(`位置不对哦，请再仔细看看「${o.zh}」在人体的哪个部位！`);
+          }
+        });
+      }
+    },
+
+    setSubTab(t) { STATE.ch3SubTab = t; AUDIO.play('pop'); APP.render(); },
+    advanceSim() {
+      const step = STATE.ch3.simStep;
+      if (step >= 6) return;
+      const station = DATA.digestionStages[step];
+      STATE.ch3.simClicks++;
+      AUDIO.play('bubble');
+      if (STATE.ch3.simClicks >= station.needClicks) {
+        STATE.ch3.simStep++;
+        STATE.ch3.simClicks = 0;
+        if (STATE.ch3.simStep >= 6) {
+          markDone('ch3', 0);
+          AUDIO.play('fanfare');
+        } else {
+          AUDIO.play('chime');
+        }
+      }
+      APP.render();
+    },
+    resetSim() { STATE.ch3.simStep = 0; STATE.ch3.simClicks = 0; AUDIO.play('pop'); APP.render(); },
+    setHabit(h) { STATE.ch3.activeHabit = h; markDone('ch3', 1); AUDIO.play(h === 'good' ? 'chime' : 'hint'); APP.render(); },
+    setChew(v) {
+      const chew = Number(v);
+      STATE.ch3.chewCount = chew;
+      markDone('ch3', 1);
+      const wrap = document.getElementById('habit-svg-wrap');
+      const valEl = document.getElementById('chew-val');
+      const noteEl = document.getElementById('chew-note');
+      const msgEl = document.getElementById('habit-msg');
+      if (wrap && valEl && noteEl && msgEl) {
+        const hId = STATE.ch3.activeHabit;
+        const hObj = DATA.habits.find(h => h.id === hId) || DATA.habits[0];
+        wrap.innerHTML = SVG.digestiveTract({ habit: hId, chewCount: chew });
+        valEl.textContent = `${chew} 次`;
+        noteEl.textContent = chew < 10 ? '（吞太快啦！）' : '（细嚼慢咽真棒！）';
+        msgEl.className = `feedback-box ${!hObj.bad && chew >= 10 ? 'ok' : 'bad'}`;
+        msgEl.innerHTML = hObj.effect + (chew < 10 ? '<br>⚠️ 你调节的咀嚼次数太少，大块食物进入胃里会增加消化负担！' : '');
+      } else {
+        APP.render();
+      }
+    },
+    pickQ(k, v) { STATE.ch3.quiz[k] = v; STATE.ch3.quiz.checked = false; AUDIO.play('pop'); APP.render(); },
+    setSeq(idx, val) { STATE.ch3.quiz.q2[idx] = val ? Number(val) : null; STATE.ch3.quiz.checked = false; AUDIO.play('pop'); },
+    toggleHabitQ(id) {
+      const arr = STATE.ch3.quiz.q3;
+      const i = arr.indexOf(id);
+      if (i >= 0) arr.splice(i, 1); else arr.push(id);
+      STATE.ch3.quiz.checked = false;
+      AUDIO.play('pop');
+      APP.render();
+    },
+    checkQuiz() {
+      const q = STATE.ch3.quiz;
+      q.checked = true;
+      const seqOk = q.q2[0] === 4 && q.q2[1] === 1 && q.q2[2] === 2 && q.q2[3] === 3;
+      const habOk = q.q3.length === 3 && q.q3.includes('talk') && q.q3.includes('run') && q.q3.includes('jump') && !q.q3.includes('good');
+      if (q.q1 === 'B' && seqOk && habOk) { markDone('ch3', 2); AUDIO.play('fanfare'); }
+      else AUDIO.play('hint');
+      APP.render();
+    },
+    resetQuiz() {
+      STATE.ch3.quiz = { q1: null, q2: [null, null, null, null], q3: [], checked: false };
+      AUDIO.play('pop');
+      APP.render();
+    }
+  };
+
+  /* =========================================================================
+   * 10. TP1–TP6 REPORT VIEWER
+   * ========================================================================= */
+  const REPORT = {
+    tpSpecs: [
+      { tp: 1, title: 'TP 1 · 知道（Tahap Penguasaan 1）', desc: '说出牙齿种类、食品营养素类别及人类消化的主要器官名称。' },
+      { tp: 2, title: 'TP 2 · 理解（Tahap Penguasaan 2）', desc: '描述各牙齿功能、各营养素的重要性及简单描述消化过程。' },
+      { tp: 3, title: 'TP 3 · 应用（Tahap Penguasaan 3）', desc: '标明牙齿结构(P–T)、配对营养素与功能，并顺序排列消化器官与步骤。' },
+      { tp: 4, title: 'TP 4 · 分析（Tahap Penguasaan 4）', desc: '对比乳牙与恒牙特征；推断高糖/高脂/高盐及不良进食习惯带来的后果。' },
+      { tp: 5, title: 'TP 5 · 评价（Tahap Penguasaan 5）', desc: '联系护牙方法与牙齿健康；依食物金字塔改造均衡晚餐菜单。' },
+      { tp: 6, title: 'TP 6 · 创造与综合（Tahap Penguasaan 6）', desc: '解释有效牙科治疗科技，全面通关三大章节 TP 测验，展现科学沟通能力。' }
+    ],
+
+    render() {
+      const stars = (c) => STATE.done[c].filter(Boolean).length;
+      const totalStars = stars('ch1') + stars('ch2') + stars('ch3');
+      return `
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 style="margin:0; color:var(--rep-accent);">🏅 KSSR Semakan 三年级科学 · TP1–TP6 学习评估报告</h2>
+            <p style="margin:4px 0 0 0; color:var(--text-muted);">第 3 课《人类》综合掌握度纪录（完成各关探索、实验与测验自动点亮）</p>
+          </div>
+          <div class="no-print" style="display:flex; gap:8px;">
+            <button class="btn" onclick="window.print()">🖨️ 打印 / 存为 PDF</button>
+            <button class="btn btn-outline" onclick="window.resetGame()">🔄 重置记录</button>
+          </div>
+        </div>
+
+        <div style="margin:14px 0; display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:#F8FAFC; padding:12px; border-radius:14px;">
+          <label style="font-weight:700;">学生姓名：
+            <input type="text" value="${STATE.studentName}" oninput="STATE.studentName=this.value"
+                   style="padding:6px 10px; border-radius:8px; border:2px solid var(--border-soft); font-size:16px; width:170px;" />
+          </label>
+          <span>总成就星数：<strong>⭐ ${totalStars} / 9</strong></span>
+          <span>3.1 牙齿：${stars('ch1')}/3</span>
+          <span>3.2 营养素：${stars('ch2')}/3</span>
+          <span>3.3 消化：${stars('ch3')}/3</span>
+        </div>
+
+        <div class="tp-grid">
+          ${this.tpSpecs.map(spec => {
+            const ok = STATE.tpUnlocked[spec.tp];
+            return `
+            <div class="tp-card ${ok ? 'unlocked' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong>${spec.title}</strong>
+                <span>${ok ? '✅ 已达成' : '🔒 待解锁'}</span>
+              </div>
+              <div style="font-size:15px; color:var(--text-muted);">${spec.desc}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+  };
+
+  /* =========================================================================
+   * 11. APP CONTROLLER & GLOSSARY MODAL
+   * ========================================================================= */
+  const APP = {
+    glossaryCat: 'ch1',
+
+    setChapter(chap) {
+      DRAG.clearSelection();
+      STATE.activeChapter = chap;
+      document.body.setAttribute('data-chapter', chap);
+      document.querySelectorAll('.chap-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-chap') === chap);
+      });
+      AUDIO.play('pop');
+      this.render();
+    },
+
+    setStage(chap, idx) {
+      DRAG.clearSelection();
+      STATE.activeStage[chap] = idx;
+      AUDIO.play('pop');
+      this.render();
+    },
+
+    render() {
+      const stageEl = document.getElementById('app-stage');
+      if (!stageEl) return;
+      const chap = STATE.activeChapter;
+      if (chap === 'ch1') { stageEl.innerHTML = CHAPTER1.render(); CHAPTER1.afterRender(); }
+      else if (chap === 'ch2') { stageEl.innerHTML = CHAPTER2.render(); CHAPTER2.afterRender(); }
+      else if (chap === 'ch3') { stageEl.innerHTML = CHAPTER3.render(); CHAPTER3.afterRender(); }
+      else { stageEl.innerHTML = REPORT.render(); }
+    },
+
+    openGlossary() {
+      AUDIO.play('pop');
+      this.renderGlossary();
+      document.getElementById('glossary-modal').classList.add('open');
+    },
+
+    closeGlossary() {
+      document.getElementById('glossary-modal').classList.remove('open');
+    },
+
+    setGlossaryCat(cat) {
+      this.glossaryCat = cat;
+      AUDIO.play('pop');
+      this.renderGlossary();
+    },
+
+    renderGlossary() {
+      const tabsEl = document.getElementById('glossary-tabs');
+      const bodyEl = document.getElementById('glossary-body');
+      const cats = [
+        ['ch1', '3.1 牙齿'],
+        ['ch2', '3.2 营养素'],
+        ['ch3', '3.3 消化'],
+        ['kps', '科学程序技能 (KPS)']
+      ];
+      tabsEl.innerHTML = cats.map(([k, lbl]) => `
+        <button class="subtab-btn ${this.glossaryCat === k ? 'active' : ''}" onclick="APP.setGlossaryCat('${k}')">${lbl}</button>
+      `).join('');
+
+      const cur = DATA.glossary[this.glossaryCat];
+      bodyEl.innerHTML = `
+        <h3 style="margin:6px 0 10px 0;">${cur.title}</h3>
+        <table class="sci-table">
+          <thead><tr><th>简体中文</th><th>English</th><th>Bahasa Melayu</th><th>三年级核心说明</th></tr></thead>
+          <tbody>
+            ${cur.items.map(([zh, en, bm, desc]) => `
+              <tr><td><strong>${zh}</strong></td><td>${en}</td><td>${bm}</td><td style="text-align:left;">${desc}</td></tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
+  };
+
+  // Expose handlers cleanly for inline onclick attributes
+  window.APP = APP;
+  window.AUDIO = AUDIO;
+  window.CHAPTER1 = CHAPTER1;
+  window.CHAPTER2 = CHAPTER2;
+  window.CHAPTER3 = CHAPTER3;
+  window.STATE = STATE;
+
+  // Close glossary when clicking backdrop
+  document.getElementById('glossary-modal').addEventListener('click', e => {
+    if (e.target.id === 'glossary-modal') APP.closeGlossary();
+  });
+
+  // Boot app
+  updateBadges();
+  recomputeTP();
+  APP.render();
+})();
+</script>
+</body>
+</html>
