@@ -610,6 +610,34 @@
   .anim-shake { animation: shakeMild 0.35s ease-in-out infinite; }
   .anim-zap { animation: zapFlash 0.65s infinite; }
 
+  .fx-stage-box {
+    margin-top: 10px;
+    border-radius: 16px;
+    border: 2px solid var(--border-soft);
+    background: #FFFFFF;
+    padding: 10px;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.03);
+  }
+  .fx-stage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  .fx-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    background: #FFFDF8;
+    border: 1.5px solid #E2ECE6;
+  }
+
   /* TP Report */
   .tp-grid {
     display: grid;
@@ -987,6 +1015,7 @@
         chewed: { incisor: false, canine: false, molar: false },
         chewFeedback: '请拖动或点选下方食物，喂给最合适的牙齿试试看！',
         chewAnim: null,
+        chewSeq: 0,
         anatomyPlaced: {}, // slot P-T -> id
         activeDentalSet: 'milk',
         archInspected: { milk: false, perm: false },
@@ -1087,6 +1116,8 @@
   }
 
   window.resetGame = function resetGame() {
+    TOOTH_ANIM.stop();
+    if (typeof DIGEST_SIM !== 'undefined') DIGEST_SIM.stop();
     DRAG.clearSelection();
     STATE = createInitialState();
     window.STATE = STATE;
@@ -1212,69 +1243,80 @@
       const incClass = animType === 'incisor' ? 'anim-chew' : '';
       const canClass = animType === 'canine' ? 'anim-chew' : '';
       const molClass = animType === 'molar' ? 'anim-chew' : '';
+      const badge = (zone, pillX, targetX, lineEndY, label, done, strokeCol, fillCol) => `
+        <g data-drop-zone="${zone}" style="cursor:pointer;">
+          <line x1="${pillX}" y1="30" x2="${targetX}" y2="${lineEndY}" stroke="${strokeCol}" stroke-width="2" stroke-dasharray="3 2"/>
+          <circle cx="${targetX}" cy="${lineEndY}" r="3.5" fill="${strokeCol}"/>
+          <rect x="${pillX - 27}" y="6" width="54" height="24" rx="12" fill="${done ? '#DCFCE7' : fillCol}" stroke="${done ? '#16A34A' : strokeCol}" stroke-width="2"/>
+          <text x="${pillX}" y="22" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="700">${label} ${done ? '✓' : ''}</text>
+        </g>`;
       return `
-      <svg viewBox="0 0 420 270" aria-label="口腔牙齿互动示意图">
+      <svg viewBox="0 0 420 306" aria-label="口腔牙齿互动示意图">
         <defs>
           <radialGradient id="mouthBg" cx="50%" cy="50%" r="60%">
             <stop offset="0%" stop-color="#FF9AA2"/>
             <stop offset="100%" stop-color="#D64550"/>
           </radialGradient>
         </defs>
-        <!-- Outer lips -->
-        <rect x="20" y="18" width="380" height="234" rx="115" fill="#FDE2E4" stroke="#E57A84" stroke-width="4"/>
-        <ellipse cx="210" cy="135" rx="165" ry="96" fill="url(#mouthBg)" stroke="#C94A56" stroke-width="4"/>
-        <!-- Tongue -->
-        <ellipse cx="210" cy="182" rx="92" ry="42" fill="#FF758F" opacity="0.9"/>
-        <path d="M210 155 Q210 190 210 210" stroke="#E05770" stroke-width="3" fill="none"/>
+        <g transform="translate(0, 36)">
+          <!-- Outer lips -->
+          <rect x="20" y="18" width="380" height="234" rx="115" fill="#FDE2E4" stroke="#E57A84" stroke-width="4"/>
+          <ellipse cx="210" cy="135" rx="165" ry="96" fill="url(#mouthBg)" stroke="#C94A56" stroke-width="4"/>
+          <!-- Tongue -->
+          <ellipse cx="210" cy="182" rx="92" ry="42" fill="#FF758F" opacity="0.9"/>
+          <path d="M210 155 Q210 190 210 210" stroke="#E05770" stroke-width="3" fill="none"/>
 
-        <!-- Left & Right Molars (臼齿) -->
-        <g data-drop-zone="molar" class="${molClass}" style="cursor:pointer;">
-          <rect x="44" y="92" width="66" height="86" rx="14" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-dasharray="5 4" stroke-width="2"/>
-          <rect x="55" y="102" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="80" y="100" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="55" y="140" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="80" y="142" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <text x="77" y="84" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">臼齿 ${chewed.molar ? '✓' : ''}</text>
+          <!-- Left & Right Molars (臼齿) -->
+          <g data-drop-zone="molar" class="${molClass}" style="cursor:pointer;">
+            <rect x="50" y="94" width="58" height="82" rx="14" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-dasharray="5 4" stroke-width="2"/>
+            <rect x="56" y="102" width="21" height="27" rx="6" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="81" y="100" width="21" height="27" rx="6" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="56" y="140" width="21" height="27" rx="6" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="81" y="142" width="21" height="27" rx="6" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          </g>
+
+          <g data-drop-zone="molar" class="${molClass}" style="cursor:pointer;">
+            <rect x="312" y="94" width="58" height="82" rx="14" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-dasharray="5 4" stroke-width="2"/>
+            <rect x="318" y="100" width="21" height="27" rx="6" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="343" y="102" width="21" height="27" rx="6" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="318" y="142" width="21" height="27" rx="6" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="343" y="140" width="21" height="27" rx="6" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          </g>
+
+          <!-- Canines (犬齿) -->
+          <g data-drop-zone="canine" class="${canClass}" style="cursor:pointer;">
+            <rect x="114" y="56" width="42" height="143" rx="12" fill="rgba(255,255,255,0.16)" stroke="#FFE066" stroke-dasharray="5 4" stroke-width="2"/>
+            <polygon points="124,78 146,78 135,112" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <polygon points="124,174 146,174 135,140" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          </g>
+
+          <g data-drop-zone="canine" class="${canClass}" style="cursor:pointer;">
+            <rect x="264" y="56" width="42" height="143" rx="12" fill="rgba(255,255,255,0.16)" stroke="#FFE066" stroke-dasharray="5 4" stroke-width="2"/>
+            <polygon points="274,78 296,78 285,112" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <polygon points="274,174 296,174 285,140" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          </g>
+
+          <!-- Incisors (门齿) -->
+          <g data-drop-zone="incisor" class="${incClass}" style="cursor:pointer;">
+            <rect x="162" y="52" width="96" height="134" rx="14" fill="rgba(255,255,255,0.2)" stroke="#A5F3FC" stroke-dasharray="5 4" stroke-width="2.5"/>
+            <rect x="168" y="66" width="18" height="30" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="189" y="64" width="19" height="32" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="212" y="64" width="19" height="32" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="234" y="66" width="18" height="30" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+
+            <rect x="170" y="148" width="17" height="24" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="190" y="146" width="18" height="26" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="212" y="146" width="18" height="26" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="233" y="148" width="17" height="24" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          </g>
         </g>
 
-        <g data-drop-zone="molar" class="${molClass}" style="cursor:pointer;">
-          <rect x="310" y="92" width="66" height="86" rx="14" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-dasharray="5 4" stroke-width="2"/>
-          <rect x="318" y="100" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="343" y="102" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="318" y="142" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="343" y="140" width="22" height="28" rx="7" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <text x="343" y="84" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">臼齿 ${chewed.molar ? '✓' : ''}</text>
-        </g>
-
-        <!-- Canines (犬齿) -->
-        <g data-drop-zone="canine" class="${canClass}" style="cursor:pointer;">
-          <rect x="114" y="54" width="42" height="145" rx="12" fill="rgba(255,255,255,0.16)" stroke="#FFE066" stroke-dasharray="5 4" stroke-width="2"/>
-          <polygon points="124,78 146,78 135,112" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <polygon points="124,174 146,174 135,140" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <text x="135" y="48" text-anchor="middle" fill="#FFF3BF" font-size="14" font-weight="700">犬齿 ${chewed.canine ? '✓' : ''}</text>
-        </g>
-
-        <g data-drop-zone="canine" class="${canClass}" style="cursor:pointer;">
-          <rect x="264" y="54" width="42" height="145" rx="12" fill="rgba(255,255,255,0.16)" stroke="#FFE066" stroke-dasharray="5 4" stroke-width="2"/>
-          <polygon points="274,78 296,78 285,112" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <polygon points="274,174 296,174 285,140" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <text x="285" y="48" text-anchor="middle" fill="#FFF3BF" font-size="14" font-weight="700">犬齿 ${chewed.canine ? '✓' : ''}</text>
-        </g>
-
-        <!-- Incisors (门齿) -->
-        <g data-drop-zone="incisor" class="${incClass}" style="cursor:pointer;">
-          <rect x="162" y="50" width="96" height="136" rx="14" fill="rgba(255,255,255,0.2)" stroke="#A5F3FC" stroke-dasharray="5 4" stroke-width="2.5"/>
-          <rect x="168" y="66" width="18" height="30" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="189" y="64" width="19" height="32" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="212" y="64" width="19" height="32" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="234" y="66" width="18" height="30" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-
-          <rect x="170" y="148" width="17" height="24" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="190" y="146" width="18" height="26" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="212" y="146" width="18" height="26" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <rect x="233" y="148" width="17" height="24" rx="4" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
-          <text x="210" y="42" text-anchor="middle" fill="#E0F2FE" font-size="15" font-weight="700">门齿 ${chewed.incisor ? '✓' : ''}</text>
-        </g>
+        <!-- Clean non-overlapping top pill labels with connector pointers -->
+        ${badge('molar', 70, 79, 130, '臼齿', chewed.molar, '#D97706', '#FEF3C7')}
+        ${badge('canine', 135, 135, 92, '犬齿', chewed.canine, '#E11D48', '#FFE4E6')}
+        ${badge('incisor', 210, 210, 88, '门齿', chewed.incisor, '#0D9488', '#CCFBF1')}
+        ${badge('canine', 285, 285, 92, '犬齿', chewed.canine, '#E11D48', '#FFE4E6')}
+        ${badge('molar', 350, 341, 130, '臼齿', chewed.molar, '#D97706', '#FEF3C7')}
       </svg>`;
     },
 
@@ -1539,6 +1581,935 @@
   };
 
   /* =========================================================================
+   * 5B. CH1 60FPS CANVAS TOOTH MECHANICS ANIMATION (CUT / TEAR / GRIND)
+   * ========================================================================= */
+  const TOOTH_ANIM = {
+    rafId: null,
+    activeType: null,
+    startTime: 0,
+    particles: [],
+
+    stop() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      this.particles = [];
+    },
+
+    easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); },
+    easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; },
+
+    initParticles(type) {
+      this.particles = [];
+      if (type === 'incisor') {
+        for (let i = 0; i < 8; i++) {
+          this.particles.push({
+            x: 190 + (Math.random() - 0.5) * 14,
+            y: 92 + (Math.random() - 0.5) * 18,
+            vx: (Math.random() - 0.5) * 1.8,
+            vy: -0.6 - Math.random() * 1.2,
+            r: 2 + Math.random() * 2,
+            color: i % 2 === 0 ? '#F59E0B' : '#FDE68A'
+          });
+        }
+      } else if (type === 'canine') {
+        for (let i = 0; i < 6; i++) {
+          this.particles.push({
+            x: 190 + (Math.random() - 0.5) * 20,
+            y: 92 + (Math.random() - 0.5) * 12,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: -0.4 - Math.random() * 1.0,
+            r: 2.4 + Math.random() * 2.2,
+            color: i % 2 === 0 ? '#B91C1C' : '#F87171'
+          });
+        }
+      } else if (type === 'molar') {
+        for (let i = 0; i < 34; i++) {
+          this.particles.push({
+            x: 190 + (Math.random() - 0.5) * 56,
+            y: 90 + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: 0.4 + Math.random() * 1.1,
+            r: 1.8 + Math.random() * 2.1,
+            color: i % 3 === 0 ? '#FDE047' : (i % 3 === 1 ? '#FACC15' : '#FEF08A'),
+            seed: Math.random() * Math.PI * 2
+          });
+        }
+      }
+    },
+
+    drawIdle() {
+      const canvas = document.getElementById('tooth-fx-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, 380, 180);
+      // Background & tray
+      ctx.fillStyle = '#F8FCFA';
+      ctx.fillRect(0, 0, 380, 180);
+      this.drawTray(ctx);
+      ctx.fillStyle = '#64748B';
+      ctx.font = 'bold 14px KaiTi, STKaiti, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('把食物拖入或点选到上方对应牙齿，观看高清切/撕/磨动画！', 190, 92);
+    },
+
+    drawTray(ctx) {
+      ctx.fillStyle = '#E2ECE8';
+      ctx.beginPath();
+      ctx.roundRect(70, 148, 240, 20, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 11px KaiTi, STKaiti, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('收集区 Collection Tray', 190, 162);
+    },
+
+    drawBanner(ctx, text, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(14, 8, 352, 24, 12);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 11px KaiTi, STKaiti, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, 190, 24, 336);
+    },
+
+    play(type) {
+      this.stop();
+      if (!type) { this.drawIdle(); return; }
+      this.activeType = type;
+      this.startTime = 0;
+      this.initParticles(type);
+
+      const duration = 2700;
+      const step = (ts) => {
+        const canvas = document.getElementById('tooth-fx-canvas');
+        if (!canvas || STATE.activeChapter !== 'ch1' || STATE.activeStage.ch1 !== 1 || STATE.ch1SubTab !== 'types') {
+          this.stop();
+          return;
+        }
+        if (!this.startTime) this.startTime = ts;
+        const elapsed = ts - this.startTime;
+        const t = Math.min(1, elapsed / duration);
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        ctx.clearRect(0, 0, 380, 180);
+        ctx.fillStyle = '#FFFDF9';
+        ctx.fillRect(0, 0, 380, 180);
+        this.drawTray(ctx);
+
+        if (type === 'incisor') this.renderIncisor(ctx, t);
+        else if (type === 'canine') this.renderCanine(ctx, t);
+        else if (type === 'molar') this.renderMolar(ctx, t);
+
+        if (t < 1) {
+          this.rafId = requestAnimationFrame(step);
+        } else {
+          this.rafId = null;
+        }
+      };
+      this.rafId = requestAnimationFrame(step);
+    },
+
+    renderIncisor(ctx, t) {
+      this.drawBanner(ctx, '门齿切断食物 (Incisors cut food / Gigi kacip memotong makanan)', '#0D9488');
+      // Tooth bite motion: close during 0..0.34, hold 0.34..0.46, open 0.46..0.75
+      let bite = 0;
+      if (t < 0.34) bite = this.easeInOutCubic(t / 0.34);
+      else if (t < 0.46) bite = 1;
+      else if (t < 0.75) bite = 1 - this.easeOutCubic((t - 0.46) / 0.29) * 0.65;
+      else bite = 0.35;
+
+      const topY = 40 + bite * 27;
+      const botY = 136 - bite * 25;
+
+      // Sandwich split & fall
+      const splitP = t < 0.44 ? 0 : this.easeOutCubic(Math.min(1, (t - 0.44) / 0.34));
+      const fallP = t < 0.70 ? 0 : Math.pow((t - 0.70) / 0.30, 1.8);
+      const sepX = splitP * 26;
+      const rot = splitP * 0.24;
+      const dropY = fallP * 48;
+
+      const drawHalf = (side) => {
+        ctx.save();
+        ctx.translate(190 + side * sepX, 92 + dropY);
+        ctx.rotate(side * rot);
+        const xStart = side < 0 ? -36 : 0;
+        // Bread top & bottom
+        ctx.fillStyle = '#FCD34D';
+        ctx.strokeStyle = '#B45309';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(xStart, -16, 36, 9, 3);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(xStart, 7, 36, 9, 3);
+        ctx.fill(); ctx.stroke();
+        // Lettuce + Tomato + Cheese
+        ctx.fillStyle = '#4ADE80'; ctx.fillRect(xStart + 1, -7, 34, 5);
+        ctx.fillStyle = '#EF4444'; ctx.fillRect(xStart + 2, -2, 32, 5);
+        ctx.fillStyle = '#FACC15'; ctx.fillRect(xStart + 1, 3, 34, 4);
+        ctx.restore();
+      };
+      drawHalf(-1);
+      drawHalf(1);
+
+      // Flat chisel incisors (2 upper, 2 lower)
+      const drawChisel = (x, y, h, isTop) => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        if (isTop) {
+          ctx.moveTo(x - 13, y); ctx.lineTo(x + 13, y);
+          ctx.lineTo(x + 11, y + h); ctx.lineTo(x - 11, y + h);
+        } else {
+          ctx.moveTo(x - 11, y - h); ctx.lineTo(x + 11, y - h);
+          ctx.lineTo(x + 13, y); ctx.lineTo(x - 13, y);
+        }
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      };
+      drawChisel(176, topY - 22, 22, true);
+      drawChisel(204, topY - 22, 22, true);
+      drawChisel(176, botY + 20, 20, false);
+      drawChisel(204, botY + 20, 20, false);
+
+      // Cut flash line at 0.32..0.48
+      if (t >= 0.32 && t <= 0.48) {
+        const a = Math.sin(((t - 0.32) / 0.16) * Math.PI);
+        ctx.save();
+        ctx.strokeStyle = `rgba(250, 204, 21, ${a})`;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(190, 68); ctx.lineTo(190, 116);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+        ctx.beginPath(); ctx.arc(190, 92, 7 * a, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Falling crumbs after cut
+      if (t >= 0.46) {
+        const dt = (t - 0.46) / 0.54;
+        this.particles.forEach(p => {
+          const px = p.x + p.vx * dt * 28;
+          const py = Math.min(148, p.y + p.vy * dt * 14 + 0.5 * 130 * dt * dt);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+    },
+
+    renderCanine(ctx, t) {
+      this.drawBanner(ctx, '犬齿撕裂食物 (Canines tear food / Gigi taring menyiat makanan)', '#E11D48');
+      const clampP = t < 0.25 ? this.easeInOutCubic(t / 0.25) : 1;
+      const pullP = t < 0.25 ? 0 : (t < 0.66 ? this.easeInOutCubic((t - 0.25) / 0.41) : 1);
+      const tearDone = t >= 0.66;
+      const fallP = !tearDone ? 0 : Math.pow((t - 0.66) / 0.34, 1.8);
+      const vib = (!tearDone && t >= 0.25) ? Math.sin(t * 110) * 1.6 : 0;
+
+      const toothSpread = pullP * 17 + (tearDone ? this.easeOutCubic((t - 0.66) / 0.34) * 8 : 0);
+      const meatDrop = fallP * 46;
+
+      // Meat with fiber tension before snap, or two jagged torn strips after snap
+      if (!tearDone) {
+        const stretch = pullP * 18;
+        const neck = pullP * 8; // middle thins as pulled
+        ctx.save();
+        ctx.translate(190, 92 + vib * 0.5);
+        ctx.fillStyle = '#DC2626';
+        ctx.strokeStyle = '#7F1D1D';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-34 - stretch, -13);
+        ctx.quadraticCurveTo(0, -13 + neck, 34 + stretch, -13);
+        ctx.quadraticCurveTo(42 + stretch, 0, 34 + stretch, 13);
+        ctx.quadraticCurveTo(0, 13 - neck, -34 - stretch, 13);
+        ctx.quadraticCurveTo(-42 - stretch, 0, -34 - stretch, -13);
+        ctx.fill(); ctx.stroke();
+
+        // Muscle fibers stretching & snapping progressively
+        const fiberThresholds = [0.36, 0.44, 0.52, 0.59];
+        fiberThresholds.forEach((thr, idx) => {
+          const fy = -7 + idx * 4.5;
+          if (t < thr) {
+            ctx.strokeStyle = '#FECACA';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-26 - stretch * 0.7, fy);
+            ctx.lineTo(26 + stretch * 0.7, fy);
+            ctx.stroke();
+          } else {
+            // Snapped fiber ends retracting
+            ctx.strokeStyle = '#FCA5A5';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-26 - stretch * 0.7, fy); ctx.lineTo(-8, fy - 1);
+            ctx.moveTo(8, fy + 1); ctx.lineTo(26 + stretch * 0.7, fy);
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      } else {
+        // Two jagged torn strips falling into tray
+        [-1, 1].forEach(side => {
+          ctx.save();
+          ctx.translate(190 + side * (28 + fallP * 6), 92 + meatDrop);
+          ctx.rotate(side * (0.28 + fallP * 0.15));
+          ctx.fillStyle = '#DC2626';
+          ctx.strokeStyle = '#7F1D1D';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-18, -12);
+          ctx.lineTo(8, -10);
+          ctx.lineTo(15, -4);
+          ctx.lineTo(6, 2);
+          ctx.lineTo(16, 8);
+          ctx.lineTo(-18, 12);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+        const dt = (t - 0.66) / 0.34;
+        this.particles.forEach(p => {
+          const px = p.x + p.vx * dt * 26;
+          const py = Math.min(148, p.y + 0.5 * 140 * dt * dt);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      // Sharp pointed upper & lower canines
+      const topTipY = 44 + clampP * 38 - (tearDone ? (t - 0.66) * 28 : 0);
+      const botTipY = 140 - clampP * 36 + (tearDone ? (t - 0.66) * 28 : 0);
+      const drawFang = (cx, tipY, isTop) => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        if (isTop) {
+          ctx.moveTo(cx - 11, tipY - 26); ctx.lineTo(cx + 11, tipY - 26); ctx.lineTo(cx, tipY);
+        } else {
+          ctx.moveTo(cx - 11, tipY + 26); ctx.lineTo(cx + 11, tipY + 26); ctx.lineTo(cx, tipY);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      };
+      drawFang(164 - toothSpread + vib, topTipY, true);
+      drawFang(216 + toothSpread - vib, topTipY, true);
+      drawFang(164 - toothSpread + vib, botTipY, false);
+      drawFang(216 + toothSpread - vib, botTipY, false);
+    },
+
+    renderMolar(ctx, t) {
+      this.drawBanner(ctx, '臼齿磨碎食物 (Molars grind food / Gigi geraham melumatkan makanan)', '#D97706');
+      const closeP = t < 0.18 ? this.easeInOutCubic(t / 0.18) : (t < 0.78 ? 1 : 1 - this.easeOutCubic((t - 0.78) / 0.22) * 0.7);
+      const grindP = t < 0.18 ? 0 : Math.min(1, (t - 0.18) / 0.60);
+      const lateral = (t >= 0.18 && t < 0.78) ? Math.sin(grindP * Math.PI * 6) * 16 : 0;
+      const press = (t >= 0.18 && t < 0.78) ? Math.abs(Math.cos(grindP * Math.PI * 6)) * 4 : 0;
+      const fallP = t < 0.76 ? 0 : Math.pow((t - 0.76) / 0.24, 1.7);
+
+      // Draw corn kernels transforming progressively into crushed granules
+      if (grindP < 0.38) {
+        const flat = grindP / 0.38;
+        [-22, -11, 0, 11, 22].forEach((ox, idx) => {
+          ctx.save();
+          ctx.translate(190 + ox + lateral * 0.15, 92 + (idx % 2 === 0 ? -3 : 3));
+          ctx.scale(1 + flat * 0.45, 1 - flat * 0.45);
+          ctx.fillStyle = '#FACC15';
+          ctx.strokeStyle = '#CA8A04';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+      } else if (grindP < 0.72) {
+        const sub = (grindP - 0.38) / 0.34;
+        for (let i = 0; i < 14; i++) {
+          const angle = (i / 14) * Math.PI * 2;
+          const dist = 8 + (i % 3) * 10 + sub * 8;
+          const px = 190 + Math.cos(angle) * dist + lateral * 0.25;
+          const py = 92 + Math.sin(angle) * 6;
+          ctx.fillStyle = i % 2 === 0 ? '#FDE047' : '#FACC15';
+          ctx.strokeStyle = '#CA8A04';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(px, py, 4.5 - sub * 1.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      } else {
+        // Fine pulverized granules falling to tray
+        this.particles.forEach((p, idx) => {
+          const spread = (t >= 0.76) ? fallP : 0;
+          const px = p.x + Math.sin(p.seed + t * 10) * (1 - spread) * 4;
+          const py = Math.min(148, p.y + spread * (54 + (idx % 5) * 2));
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      // Broad bumpy molars (upper & lower sliding laterally in opposite directions)
+      const topY = 40 + closeP * 38 + press;
+      const botY = 142 - closeP * 36 - press;
+      const drawMolarCrown = (cx, y, isTop) => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (isTop) {
+          ctx.moveTo(cx - 38, y - 24); ctx.lineTo(cx + 38, y - 24);
+          ctx.lineTo(cx + 36, y);
+          ctx.quadraticCurveTo(cx + 18, y + 7, cx, y);
+          ctx.quadraticCurveTo(cx - 18, y + 7, cx - 36, y);
+        } else {
+          ctx.moveTo(cx - 38, y + 24); ctx.lineTo(cx + 38, y + 24);
+          ctx.lineTo(cx + 36, y);
+          ctx.quadraticCurveTo(cx + 18, y - 7, cx, y);
+          ctx.quadraticCurveTo(cx - 18, y - 7, cx - 36, y);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      };
+      drawMolarCrown(190 + lateral, topY, true);
+      drawMolarCrown(190 - lateral, botY, false);
+    }
+  };
+
+  /* =========================================================================
+   * 5C. CH3 60FPS CANVAS CONTINUOUS DIGESTION JOURNEY SIMULATOR
+   * ========================================================================= */
+  const DIGEST_SIM = {
+    rafId: null,
+    p: 0,
+    targetP: 0,
+    animating: false,
+    autoMode: false,
+    lastTs: 0,
+    mouthPulse: 0,
+    stomachPulse: 0,
+    wallGlow: 0,
+    fxParticles: [],
+    spawnAcc: 0,
+    paths: null,
+
+    smoothPts(pts, passes = 2) {
+      let cur = pts.map(pt => [pt[0], pt[1]]);
+      for (let k = 0; k < passes; k++) {
+        const next = [cur[0]];
+        for (let i = 0; i < cur.length - 1; i++) {
+          const p0 = cur[i], p1 = cur[i + 1];
+          next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+          next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
+        }
+        next.push(cur[cur.length - 1]);
+        cur = next;
+      }
+      return cur;
+    },
+
+    buildPoly(pts) {
+      const cum = [0];
+      let total = 0;
+      for (let i = 1; i < pts.length; i++) {
+        total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        cum.push(total);
+      }
+      return { pts, cum, total: total || 1 };
+    },
+
+    samplePoly(poly, u) {
+      const clamped = Math.max(0, Math.min(1, u));
+      const targetLen = clamped * poly.total;
+      const { pts, cum } = poly;
+      for (let i = 1; i < cum.length; i++) {
+        if (cum[i] >= targetLen || i === cum.length - 1) {
+          const segLen = (cum[i] - cum[i - 1]) || 1;
+          const f = (targetLen - cum[i - 1]) / segLen;
+          return {
+            x: pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f,
+            y: pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f,
+            ang: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0])
+          };
+        }
+      }
+      return { x: pts[0][0], y: pts[0][1], ang: 0 };
+    },
+
+    ensurePaths() {
+      if (this.paths) return;
+      this.paths = {
+        mouthEsoph: this.buildPoly([[148, 50], [146, 62], [145, 76]]),
+        esoph: this.buildPoly([[145, 76], [145, 110], [145, 142], [145, 168]]),
+        stomach: this.buildPoly(this.smoothPts([[145, 168], [156, 184], [166, 198], [162, 214], [148, 224], [131, 234], [124, 244]], 2)),
+        small: this.buildPoly(this.smoothPts([
+          [124, 244], [148, 240], [172, 248], [166, 258],
+          [134, 262], [116, 270], [138, 278], [174, 284],
+          [166, 294], [130, 298], [118, 306], [106, 312], [100, 310]
+        ], 2)),
+        large: this.buildPoly(this.smoothPts([
+          [100, 310], [97, 270], [96, 232], [104, 220],
+          [145, 220], [184, 224], [193, 238], [192, 278],
+          [190, 314], [178, 328], [156, 330], [145, 332]
+        ], 2)),
+        anusExit: this.buildPoly([[145, 332], [145, 348], [145, 364], [145, 380]])
+      };
+    },
+
+    posAt(p) {
+      this.ensurePaths();
+      if (p < 0.14) return { seg: 'mouth', ...this.samplePoly(this.paths.mouthEsoph, p / 0.14) };
+      if (p < 0.32) return { seg: 'esoph', ...this.samplePoly(this.paths.esoph, (p - 0.14) / 0.18) };
+      if (p < 0.46) return { seg: 'stomach', ...this.samplePoly(this.paths.stomach, (p - 0.32) / 0.14) };
+      if (p < 0.70) return { seg: 'small', ...this.samplePoly(this.paths.small, (p - 0.46) / 0.24) };
+      if (p < 0.89) return { seg: 'large', ...this.samplePoly(this.paths.large, (p - 0.70) / 0.19) };
+      return { seg: 'anus', ...this.samplePoly(this.paths.anusExit, (p - 0.89) / 0.11) };
+    },
+
+    stop() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      this.animating = false;
+      this.autoMode = false;
+      this.fxParticles = [];
+    },
+
+    reset() {
+      this.stop();
+      this.p = 0;
+      this.targetP = 0;
+      this.mouthPulse = 0;
+      this.stomachPulse = 0;
+      this.wallGlow = 0;
+      this.startLoop();
+    },
+
+    syncFromState() {
+      const s = STATE.ch3.simStep;
+      const c = STATE.ch3.simClicks;
+      const map = [0, 0.14, 0.32, 0.46, 0.70, 0.89, 1.0];
+      let target = map[Math.min(s, 6)];
+      if (s === 2 && c === 1) target = 0.38;
+      if (s === 3 && c === 1) target = 0.58;
+      if (s === 4 && c === 1) target = 0.80;
+      this.p = target;
+      this.targetP = target;
+    },
+
+    startLoop() {
+      if (this.rafId) return;
+      this.ensurePaths();
+      this.lastTs = performance.now();
+      const loop = (ts) => {
+        const canvas = document.getElementById('digest-sim-canvas');
+        if (!canvas || STATE.activeChapter !== 'ch3' || STATE.activeStage.ch3 !== 1 || STATE.ch3SubTab !== 'simulate') {
+          this.stop();
+          return;
+        }
+        const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+        this.lastTs = ts;
+        this.update(dt, ts / 1000);
+        this.draw(canvas.getContext('2d'), ts / 1000);
+        this.rafId = requestAnimationFrame(loop);
+      };
+      this.rafId = requestAnimationFrame(loop);
+    },
+
+    animateTo(newTargetP, opts = {}) {
+      this.targetP = Math.max(this.p, Math.min(1, newTargetP));
+      this.animating = true;
+      if (opts.mouth) this.mouthPulse = 0.85;
+      if (opts.stomach) this.stomachPulse = 1.1;
+    },
+
+    startAutoPlay() {
+      if (this.p >= 0.99) {
+        STATE.ch3.simStep = 0;
+        STATE.ch3.simClicks = 0;
+        this.p = 0;
+        this.fxParticles = [];
+      }
+      this.autoMode = true;
+      this.animating = true;
+      this.targetP = 1.0;
+      AUDIO.play('bubble');
+      this.startLoop();
+      CHAPTER3.refreshSimControls();
+    },
+
+    spawnSaliva() {
+      for (let i = 0; i < 6; i++) {
+        this.fxParticles.push({
+          kind: 'saliva',
+          x: 136 + Math.random() * 24,
+          y: 42 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 8,
+          vy: 16 + Math.random() * 14,
+          life: 0, maxLife: 0.75, r: 2.5, color: '#38BDF8'
+        });
+      }
+    },
+
+    spawnNutrient(x, y) {
+      const colors = ['#10B981', '#0EA5E9', '#F59E0B', '#F43F5E'];
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 22 + Math.random() * 24;
+      this.fxParticles.push({
+        kind: 'nutrient',
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0, maxLife: 1.35, r: 3.3,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+      this.wallGlow = 1;
+    },
+
+    spawnWater(x, y) {
+      const ang = Math.random() * Math.PI * 2;
+      this.fxParticles.push({
+        kind: 'water',
+        x, y,
+        vx: Math.cos(ang) * 20,
+        vy: Math.sin(ang) * 20 - 6,
+        life: 0, maxLife: 1.05, r: 3.2, color: '#38BDF8'
+      });
+    },
+
+    spawnSparkles(x, y) {
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2;
+        this.fxParticles.push({
+          kind: 'spark',
+          x, y,
+          vx: Math.cos(ang) * (24 + Math.random() * 18),
+          vy: Math.sin(ang) * (18 + Math.random() * 14) - 8,
+          life: 0, maxLife: 1.1, r: 2.8, color: i % 2 === 0 ? '#FACC15' : '#22C55E'
+        });
+      }
+    },
+
+    update(dt, now) {
+      this.mouthPulse = Math.max(0, this.mouthPulse - dt);
+      this.stomachPulse = Math.max(0, this.stomachPulse - dt);
+      this.wallGlow = Math.max(0, this.wallGlow - dt * 1.4);
+
+      if (this.animating) {
+        const speed = this.autoMode ? 0.078 : 0.155;
+        const prevP = this.p;
+        this.p = Math.min(this.targetP, this.p + speed * dt);
+
+        const pos = this.posAt(this.p);
+        this.spawnAcc += dt;
+
+        if (pos.seg === 'mouth' && this.spawnAcc > 0.16) {
+          this.spawnAcc = 0; this.spawnSaliva();
+        } else if (pos.seg === 'small' && this.spawnAcc > 0.12) {
+          this.spawnAcc = 0; this.spawnNutrient(pos.x, pos.y);
+        } else if (pos.seg === 'large' && this.spawnAcc > 0.18) {
+          this.spawnAcc = 0; this.spawnWater(pos.x, pos.y);
+        }
+
+        if (this.autoMode) {
+          let newStep = 0;
+          if (this.p >= 0.995) newStep = 6;
+          else if (this.p >= 0.89) newStep = 5;
+          else if (this.p >= 0.70) newStep = 4;
+          else if (this.p >= 0.46) newStep = 3;
+          else if (this.p >= 0.32) newStep = 2;
+          else if (this.p >= 0.14) newStep = 1;
+          if (newStep !== STATE.ch3.simStep) {
+            STATE.ch3.simStep = newStep;
+            STATE.ch3.simClicks = 0;
+            if (newStep === 6) {
+              this.spawnSparkles(145, 378);
+              markDone('ch3', 0);
+              AUDIO.play('fanfare');
+            } else {
+              AUDIO.play('chime');
+            }
+            CHAPTER3.refreshSimControls();
+          }
+        }
+
+        if (this.p >= this.targetP - 0.0005) {
+          this.p = this.targetP;
+          this.animating = false;
+          if (this.autoMode) {
+            this.autoMode = false;
+            STATE.ch3.simStep = 6;
+            CHAPTER3.refreshSimControls();
+          } else {
+            if (prevP < 0.99 && this.p >= 0.995) {
+              this.spawnSparkles(145, 378);
+              markDone('ch3', 0);
+              AUDIO.play('fanfare');
+            }
+            CHAPTER3.refreshSimControls();
+          }
+        }
+      } else {
+        if (this.p >= 0.46 && this.p < 0.70) {
+          this.spawnAcc += dt;
+          if (this.spawnAcc > 0.42) {
+            this.spawnAcc = 0;
+            const pos = this.posAt(this.p);
+            this.spawnNutrient(pos.x, pos.y);
+          }
+        }
+      }
+
+      for (let i = this.fxParticles.length - 1; i >= 0; i--) {
+        const pt = this.fxParticles[i];
+        pt.life += dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        if (pt.life >= pt.maxLife) this.fxParticles.splice(i, 1);
+      }
+    },
+
+    draw(ctx, now) {
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, 310, 405);
+
+      const pos = this.posAt(this.p);
+      const isSmallActive = pos.seg === 'small' && this.p < 0.70;
+      const isAnusOpen = this.p >= 0.88 && this.p < 0.985;
+
+      // 1. Body silhouette
+      ctx.fillStyle = '#F1F5F9';
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(110, 20);
+      ctx.bezierCurveTo(110, 5, 180, 5, 180, 20);
+      ctx.bezierCurveTo(195, 35, 195, 75, 178, 88);
+      ctx.lineTo(232, 108); ctx.lineTo(242, 230); ctx.lineTo(215, 232); ctx.lineTo(208, 145);
+      ctx.lineTo(205, 362); ctx.lineTo(85, 362); ctx.lineTo(82, 145); ctx.lineTo(75, 232);
+      ctx.lineTo(48, 230); ctx.lineTo(58, 108); ctx.lineTo(112, 88);
+      ctx.bezierCurveTo(95, 75, 95, 35, 110, 20);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Capillary arcs around small intestine when absorbing
+      if (isSmallActive || this.wallGlow > 0.05) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(244, 63, 94, ${0.18 + this.wallGlow * 0.35})`;
+        ctx.lineWidth = 1.6;
+        [
+          [114, 250, 92, 240], [176, 252, 198, 242],
+          [112, 282, 88, 282], [178, 288, 202, 288],
+          [124, 312, 108, 326], [168, 308, 184, 324]
+        ].forEach(([x1, y1, x2, y2]) => {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.quadraticCurveTo((x1 + x2) / 2, y1 - 8, x2, y2);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 2. Mouth & chew jaw
+      const jawOpen = this.mouthPulse > 0 ? Math.abs(Math.sin(now * 16)) * 4 : 0;
+      ctx.fillStyle = '#FB7185';
+      ctx.strokeStyle = '#E11D48';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(148, 50, 17, 7 + jawOpen * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      for (let tx = 138; tx <= 156; tx += 6) {
+        ctx.fillRect(tx, 43 + jawOpen * 0.3, 4, 3);
+        ctx.fillRect(tx, 53 - jawOpen * 0.3, 4, 3);
+      }
+
+      // 3. Oesophagus with traveling peristalsis wave constriction
+      ctx.fillStyle = '#FDBA74';
+      ctx.strokeStyle = '#EA580C';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(139, 60, 12, 108, 5);
+      ctx.fill(); ctx.stroke();
+
+      if (pos.seg === 'esoph') {
+        const waveY = Math.max(66, pos.y - 12);
+        ctx.fillStyle = '#EA580C';
+        ctx.beginPath();
+        ctx.ellipse(145, waveY, 9, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Stomach with organic kneading squash & curved outlet
+      ctx.save();
+      const sSquash = (pos.seg === 'stomach' || this.stomachPulse > 0) ? Math.sin(now * 8) * 0.06 : 0;
+      ctx.translate(158, 195);
+      ctx.scale(1 + sSquash, 1 - sSquash);
+      ctx.translate(-158, -195);
+      ctx.fillStyle = '#FDE047';
+      ctx.strokeStyle = '#CA8A04';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(142, 164);
+      ctx.bezierCurveTo(180, 160, 196, 196, 176, 218);
+      ctx.bezierCurveTo(160, 234, 134, 218, 138, 192);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(154, 218);
+      ctx.quadraticCurveTo(138, 230, 124, 244);
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Large Intestine
+      const largePts = this.paths.large.pts;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#FCA5A5';
+      ctx.lineWidth = 20;
+      ctx.beginPath();
+      ctx.moveTo(largePts[0][0], largePts[0][1]);
+      for (let i = 1; i < largePts.length; i++) ctx.lineTo(largePts[i][0], largePts[i][1]);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#E11D48';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 6. Small Intestine (living peristaltic & segmental kneading wall)
+      const smPts = this.paths.small.pts;
+      const nSm = smPts.length;
+      for (let i = 0; i < nSm - 1; i++) {
+        const u = i / (nSm - 1);
+        const wave = Math.sin(u * 18 - now * (isSmallActive ? 5.5 : 2.2));
+        const localW = (isSmallActive ? 14.5 : 13) + wave * (isSmallActive ? 2.6 : 0.9);
+        const distToBolus = isSmallActive ? Math.abs((this.p - 0.46) / 0.24 - u) : 1;
+        const glowBoost = distToBolus < 0.18 ? (1 - distToBolus / 0.18) * 0.5 : 0;
+
+        ctx.strokeStyle = glowBoost > 0.1 ? '#FDE047' : '#FBBF24';
+        ctx.lineWidth = localW + glowBoost * 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(smPts[i][0], smPts[i][1]);
+        ctx.lineTo(smPts[i + 1][0], smPts[i + 1][1]);
+        ctx.stroke();
+      }
+
+      if (isSmallActive && this.wallGlow > 0.05) {
+        ctx.save();
+        ctx.fillStyle = `rgba(16, 185, 129, ${this.wallGlow * 0.22})`;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 7. Anus canal & exit landing pad
+      const openW = isAnusOpen ? 6 : 0;
+      ctx.fillStyle = '#D97706';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(137 - openW * 0.5, 330, 16 + openW, 24, 6);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#E2E8F0';
+      ctx.beginPath();
+      ctx.roundRect(108, 376, 74, 10, 5);
+      ctx.fill();
+
+      // 8. Traveling bolus / chyme / stool
+      if (this.p <= 1.0) {
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        if (this.p < 0.14) {
+          const chewProg = Math.min(1, STATE.ch3.simClicks / 3 + this.p / 0.14);
+          ctx.fillStyle = chewProg > 0.5 ? '#FBBF24' : '#F59E0B';
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, 10 - chewProg * 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (this.p < 0.32) {
+          ctx.fillStyle = '#FBBF24'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, 0, 7.5, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (this.p < 0.46) {
+          ctx.fillStyle = '#F59E0B'; ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(0, 0, 12, 9, Math.sin(now * 6) * 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (this.p < 0.70) {
+          const smP = (this.p - 0.46) / 0.24;
+          ctx.fillStyle = '#FDE047';
+          ctx.beginPath(); ctx.arc(0, 0, 8.5 - smP * 2.5, 0, Math.PI * 2); ctx.fill();
+          if (smP > 0.35) {
+            ctx.fillStyle = '#92400E';
+            ctx.beginPath(); ctx.arc(-4, 2, 4 + smP * 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (this.p < 0.89) {
+          const lgP = (this.p - 0.70) / 0.19;
+          const r = 9.5 - lgP * 1.5;
+          ctx.fillStyle = lgP > 0.5 ? '#78350F' : '#92400E';
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          const bounce = this.p >= 0.995 ? Math.abs(Math.sin(now * 6)) * 1.5 : 0;
+          ctx.translate(0, -bounce);
+          ctx.fillStyle = '#78350F';
+          ctx.strokeStyle = '#451A03';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(0, 4, 10, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, 7.5, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, -3.5, 4.5, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 9. FX particles
+      this.fxParticles.forEach(pt => {
+        const alpha = 1 - pt.life / pt.maxLife;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (isSmallActive) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.94)';
+        ctx.beginPath(); ctx.roundRect(22, 224, 266, 20, 10); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 10px KaiTi, STKaiti, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('吸收营养素 Absorbing Nutrients / Menyerap Nutrien', 155, 237, 254);
+        ctx.restore();
+      }
+
+      let statusLabel = '准备进入口腔';
+      if (this.p >= 0.995) statusLabel = '排便完成！未被消化的食物残渣已排出体外';
+      else if (pos.seg === 'anus') statusLabel = '肛门张开，粪便平滑排出体外...';
+      else if (pos.seg === 'large') statusLabel = '大肠吸收水分 💧 残渣凝聚成粪便';
+      else if (pos.seg === 'small') statusLabel = '小肠分解并吸收营养素 ✨';
+      else if (pos.seg === 'stomach') statusLabel = '胃液搅拌变成黏稠糊状食糜';
+      else if (pos.seg === 'esoph') statusLabel = '食道波浪蠕动向下推送食团';
+      else if (this.p > 0 || STATE.ch3.simClicks > 0) statusLabel = '口腔磨碎食物并混合唾液';
+
+      ctx.fillStyle = this.p >= 0.995 ? '#15803D' : '#1E293B';
+      ctx.beginPath(); ctx.roundRect(22, 386, 266, 17, 8); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 10.5px KaiTi, STKaiti, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(statusLabel, 155, 398);
+    }
+  };
+
+  /* =========================================================================
    * 6. SHARED UI HELPERS
    * ========================================================================= */
   function triTag(zh, en, bm) {
@@ -1610,6 +2581,16 @@
           <div class="grid-2">
             <div>
               ${SVG.chewMouth(c.chewed, c.chewAnim)}
+              <div class="fx-stage-box">
+                <div class="fx-stage-head">
+                  <span>🎬 牙齿加工食物特写动画</span>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${DATA.toothTypes.map(t => c.chewed[t.id] ? `
+                      <button class="util-btn" style="min-height:32px; padding:2px 8px; font-size:13px;" onclick="CHAPTER1.replayChew('${t.id}')">▶ ${t.zh}</button>` : '').join('')}
+                  </div>
+                </div>
+                <canvas id="tooth-fx-canvas" class="fx-canvas" width="760" height="360"></canvas>
+              </div>
             </div>
             <div>
               <h3 class="card-title">🍽️ 口腔咀嚼体验台</h3>
@@ -1826,13 +2807,20 @@
       const stage = STATE.activeStage.ch1;
       const root = document.getElementById('app-stage');
       if (stage === 1 && STATE.ch1SubTab === 'types') {
+        TOOTH_ANIM.play(STATE.ch1.chewAnim);
         DRAG.bind(root, (foodToothId, zoneId) => {
           const item = DATA.toothTypes.find(t => t.id === foodToothId);
           if (!item) return;
           if (foodToothId === zoneId) {
             STATE.ch1.chewed[zoneId] = true;
             STATE.ch1.chewAnim = zoneId;
-            STATE.ch1.chewFeedback = `✅ 太棒了！${item.zh}（${item.en} · ${item.bm}）就像${item.tool}，成功把${item.foodName}「${item.action}」了！`;
+            STATE.ch1.chewSeq++;
+            const verbTri = zoneId === 'incisor'
+              ? '门齿切断食物 (Incisors cut food / Gigi kacip memotong makanan)'
+              : zoneId === 'canine'
+              ? '犬齿撕裂食物 (Canines tear food / Gigi taring menyiat makanan)'
+              : '臼齿磨碎食物 (Molars grind food / Gigi geraham melumatkan makanan)';
+            STATE.ch1.chewFeedback = `✅ 太棒了！<strong>${verbTri}</strong> — ${item.zh}就像${item.tool}，成功处理了${item.foodName}！`;
             AUDIO.play('crunch');
             if (STATE.ch1.chewed.incisor && STATE.ch1.chewed.canine && STATE.ch1.chewed.molar) {
               markDone('ch1', 0);
@@ -1840,6 +2828,7 @@
             }
           } else {
             const wrong = DATA.toothTypes.find(t => t.id === zoneId);
+            STATE.ch1.chewAnim = null;
             STATE.ch1.chewFeedback = `🤔 用${wrong.zh}来吃${item.foodName}不太顺手哦！${wrong.zh}擅长「${wrong.action}」，试试看适合「${item.action}」${item.foodName}的牙齿吧！`;
             AUDIO.play('hint');
           }
@@ -1866,7 +2855,13 @@
       }
     },
 
-    setSubTab(tab) { STATE.ch1SubTab = tab; AUDIO.play('pop'); APP.render(); },
+    setSubTab(tab) { TOOTH_ANIM.stop(); STATE.ch1SubTab = tab; AUDIO.play('pop'); APP.render(); },
+    replayChew(toothId) {
+      STATE.ch1.chewAnim = toothId;
+      STATE.ch1.chewSeq++;
+      AUDIO.play('crunch');
+      TOOTH_ANIM.play(toothId);
+    },
     switchSet(mode) {
       STATE.ch1.activeDentalSet = mode;
       STATE.ch1.archInspected[mode] = true;
@@ -2279,37 +3274,56 @@
       }
 
       // sub === 'simulate'
+      return `<div class="card">${subNav}
+        <div class="grid-2">
+          <div>
+            <canvas id="digest-sim-canvas" class="fx-canvas" width="620" height="810" style="max-width:340px; margin:0 auto;" aria-label="人类消化旅程平滑动画模拟器"></canvas>
+          </div>
+          <div id="sim-controls-wrap">
+            ${this.renderSimControlsHtml()}
+          </div>
+        </div>
+      </div>`;
+    },
+
+    renderSimControlsHtml() {
       const step = STATE.ch3.simStep;
       const clicks = STATE.ch3.simClicks;
       const finished = step >= 6;
       const curStation = DATA.digestionStages[Math.min(step, 5)];
-      return `<div class="card">${subNav}
-        <div class="grid-2">
-          <div>${SVG.digestiveTract({ simStep: step })}</div>
-          <div>
-            <h3 class="card-title">🚀 手动推进式消化旅程</h3>
-            <p>食物不会自己走完哦！请你亲手点击操作按钮，一步步推进食物完成消化：</p>
-            <div style="background:#F5F3FF; border:2px solid #C4B5FD; border-radius:16px; padding:14px;">
-              <div style="font-size:15px; color:var(--text-muted); font-weight:700;">
-                当前进度：第 ${Math.min(step + 1, 6)} / 6 站
-              </div>
-              <div style="font-size:21px; font-weight:700; color:var(--ch3-accent); margin:4px 0 10px 0;">
-                ${finished ? '🎉 消化旅程完成！' : curStation.organ}
-              </div>
-              ${!finished ? `
-                <button class="btn" style="width:100%; font-size:18px;" onclick="CHAPTER3.advanceSim()">
-                  ${curStation.btn} (${clicks}/${curStation.needClicks})
-                </button>` : `
-                <button class="btn btn-outline" onclick="CHAPTER3.resetSim()">↺ 再体验一次消化过程</button>`}
-            </div>
-            <div class="feedback-box ${finished ? 'ok' : ''}">
-              ${finished
-                ? '✅ <strong>SP 3.3.3 结论：</strong>食物在口腔、食道、胃、小肠完成消化并吸收营养素后，不被身体需要的残渣在大肠被吸走水分形成粪便，最后由肛门排出体外！'
-                : (step > 0 ? DATA.digestionStages[step - 1].msg : '请点击上方按钮开始第 1 站：在口腔咀嚼食物并与唾液混合！')}
-            </div>
+      const busy = DIGEST_SIM.animating || DIGEST_SIM.autoMode;
+      return `
+        <h3 class="card-title">🚀 连续平滑推进消化旅程</h3>
+        <p>食物会沿着消化道<strong>连续平滑移动</strong>！你可以手动分步推进，或点击自动连贯演示：</p>
+        <div style="background:#F5F3FF; border:2px solid #C4B5FD; border-radius:16px; padding:14px;">
+          <div style="font-size:15px; color:var(--text-muted); font-weight:700;">
+            当前进度：第 ${Math.min(step + 1, 6)} / 6 站
+          </div>
+          <div style="font-size:21px; font-weight:700; color:var(--ch3-accent); margin:4px 0 10px 0;">
+            ${finished ? '🎉 排便完成！未被消化的食物残渣已排出体外' : curStation.organ}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            ${!finished ? `
+              <button class="btn" style="flex:1; min-width:200px; font-size:17px;" ${busy ? 'disabled' : ''} onclick="CHAPTER3.advanceSim()">
+                ${busy ? '⏳ 正在平滑过渡中...' : `${curStation.btn} (${clicks}/${curStation.needClicks})`}
+              </button>` : ''}
+            <button class="btn ${finished ? '' : 'btn-soft'}" ${DIGEST_SIM.autoMode ? 'disabled' : ''} onclick="DIGEST_SIM.startAutoPlay()">
+              ▶ 自动连贯演示全程
+            </button>
+            <button class="btn btn-outline" onclick="CHAPTER3.resetSim()">↺ 重新开始</button>
           </div>
         </div>
-      </div>`;
+        <div class="feedback-box ${finished ? 'ok' : ''}">
+          ${finished
+            ? '✅ <strong>SP 3.3.3 结论：</strong>食物在口腔、食道、胃、小肠完成消化并吸收营养素后，不被身体需要的残渣在大肠被吸走水分形成粪便，最后由肛门排出体外！'
+            : (step > 0 ? DATA.digestionStages[step - 1].msg : '请点击上方按钮开始第 1 站：在口腔咀嚼食物并与唾液混合！')}
+        </div>
+      `;
+    },
+
+    refreshSimControls() {
+      const box = document.getElementById('sim-controls-wrap');
+      if (box) box.innerHTML = this.renderSimControlsHtml();
     },
 
     renderStage2() {
@@ -2422,29 +3436,55 @@
             showToast(`位置不对哦，请再仔细看看「${o.zh}」在人体的哪个部位！`);
           }
         });
+      } else if (STATE.activeStage.ch3 === 1 && STATE.ch3SubTab === 'simulate') {
+        DIGEST_SIM.syncFromState();
+        DIGEST_SIM.startLoop();
       }
     },
 
-    setSubTab(t) { STATE.ch3SubTab = t; AUDIO.play('pop'); APP.render(); },
+    setSubTab(t) { DIGEST_SIM.stop(); STATE.ch3SubTab = t; AUDIO.play('pop'); APP.render(); },
     advanceSim() {
+      if (DIGEST_SIM.animating || DIGEST_SIM.autoMode) return;
       const step = STATE.ch3.simStep;
       if (step >= 6) return;
       const station = DATA.digestionStages[step];
       STATE.ch3.simClicks++;
       AUDIO.play('bubble');
-      if (STATE.ch3.simClicks >= station.needClicks) {
+
+      const completedStep = STATE.ch3.simClicks >= station.needClicks;
+      if (completedStep) {
         STATE.ch3.simStep++;
         STATE.ch3.simClicks = 0;
-        if (STATE.ch3.simStep >= 6) {
-          markDone('ch3', 0);
-          AUDIO.play('fanfare');
-        } else {
-          AUDIO.play('chime');
-        }
+        AUDIO.play(STATE.ch3.simStep >= 6 ? 'bubble' : 'chime');
       }
-      APP.render();
+
+      const s = STATE.ch3.simStep;
+      const c = STATE.ch3.simClicks;
+      const milestones = [0, 0.14, 0.32, 0.46, 0.70, 0.89, 1.0];
+      let targetP = milestones[Math.min(s, 6)];
+      if (s === 2 && c === 1) targetP = 0.38;
+      if (s === 3 && c === 1) targetP = 0.58;
+      if (s === 4 && c === 1) targetP = 0.80;
+
+      if (step === 0 && !completedStep) {
+        DIGEST_SIM.mouthPulse = 0.75;
+        DIGEST_SIM.spawnSaliva();
+        this.refreshSimControls();
+      } else {
+        DIGEST_SIM.animateTo(targetP, {
+          mouth: step === 0,
+          stomach: step === 2
+        });
+        this.refreshSimControls();
+      }
     },
-    resetSim() { STATE.ch3.simStep = 0; STATE.ch3.simClicks = 0; AUDIO.play('pop'); APP.render(); },
+    resetSim() {
+      STATE.ch3.simStep = 0;
+      STATE.ch3.simClicks = 0;
+      DIGEST_SIM.reset();
+      AUDIO.play('pop');
+      this.refreshSimControls();
+    },
     setHabit(h) { STATE.ch3.activeHabit = h; markDone('ch3', 1); AUDIO.play(h === 'good' ? 'chime' : 'hint'); APP.render(); },
     setChew(v) {
       const chew = Number(v);
@@ -2556,6 +3596,8 @@
     glossaryCat: 'ch1',
 
     setChapter(chap) {
+      TOOTH_ANIM.stop();
+      DIGEST_SIM.stop();
       DRAG.clearSelection();
       STATE.activeChapter = chap;
       document.body.setAttribute('data-chapter', chap);
@@ -2567,6 +3609,8 @@
     },
 
     setStage(chap, idx) {
+      TOOTH_ANIM.stop();
+      DIGEST_SIM.stop();
       DRAG.clearSelection();
       STATE.activeStage[chap] = idx;
       AUDIO.play('pop');
@@ -2632,6 +3676,8 @@
   window.CHAPTER1 = CHAPTER1;
   window.CHAPTER2 = CHAPTER2;
   window.CHAPTER3 = CHAPTER3;
+  window.DIGEST_SIM = DIGEST_SIM;
+  window.TOOTH_ANIM = TOOTH_ANIM;
   window.STATE = STATE;
 
   // Close glossary when clicking backdrop
